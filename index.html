@@ -1,0 +1,1086 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>サブスク契約カードゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e7e8f6; --bg2:#d9dbf2; --panel:#ffffff; --panel2:#f2f2fb;
+    --ink:#1c1c38; --muted:#5b5b7d; --line:#cfcfe6;
+    --violet:#7c5cff; --violet-d:#5b3df0; --cyan:#0ea5c6; --coral:#ff5a76;
+    --yellow:#ffb703; --green:#1fae6b; --red:#e05260; --gold:#e8a100;
+    --shadow:0 10px 28px rgba(28,28,70,.16);
+    --card-bg:#fffdf6; --card-ink:#23233f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12122a; --bg2:#1a1a3d; --panel:#1f1f42; --panel2:#262650;
+      --ink:#f2f2ff; --muted:#b9b9d9; --line:#3a3a6e;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;
+    background:
+      radial-gradient(900px 480px at 85% -10%, rgba(124,92,255,.28), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, rgba(14,165,198,.22), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  h1,h2,h3{font-family:"Zen Maru Gothic","M PLUS Rounded 1c",sans-serif; margin:0}
+  button{font:inherit; cursor:pointer; min-height:40px}
+  button:focus-visible{outline:3px solid var(--yellow); outline-offset:2px}
+  .wrap{max-width:1120px; margin:0 auto; padding:16px 14px 28px}
+  .yen{font-variant-numeric:tabular-nums; font-weight:800}
+
+  /* ---------- start screen ---------- */
+  .hero{text-align:center; padding:22px 6px 8px}
+  .hero h1{font-size:clamp(2.1rem,8vw,3.6rem); font-weight:900; line-height:1.3; margin:0 0 12px}
+  .hero h1 .hl{color:var(--violet)}
+  .hero .hl2{color:var(--coral)}
+  .hero p.lead{color:var(--muted); font-size:1.05rem; font-weight:700; line-height:1.7; max-width:520px; margin:0 auto}
+  .start-btn{
+    margin-top:24px; border:0; border-radius:999px; padding:18px 64px;
+    font-size:1.4rem; font-weight:800; color:#fff; min-height:66px;
+    background:linear-gradient(135deg,var(--violet),var(--coral));
+    box-shadow:0 12px 26px rgba(124,92,255,.4);
+    transition:transform .15s ease;
+  }
+  .start-btn:hover{transform:translateY(-2px) scale(1.02)}
+  .start-btn:active{transform:scale(.98)}
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; max-width:700px; margin:34px auto 0}
+  .step{background:var(--panel); border:2px solid var(--line); border-radius:20px; padding:18px 10px 16px; box-shadow:var(--shadow)}
+  .step .ico{width:54px; height:54px; border-radius:17px; margin:0 auto; color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:1.6rem}
+  .step:nth-child(1) .ico{background:linear-gradient(140deg,#0b8fb0,#3fd2f2)}
+  .step:nth-child(2) .ico{background:linear-gradient(140deg,var(--violet),#b18cff)}
+  .step:nth-child(3) .ico{background:linear-gradient(140deg,var(--coral),#ff8a5c)}
+  .step p{margin:11px 0 0; font-weight:800; line-height:1.5; font-size:.98rem}
+  .step p small{display:block; color:var(--muted); font-weight:700; font-size:.82rem; margin-top:3px; line-height:1.55}
+  .foe-row{display:flex; justify-content:center; align-items:flex-end; gap:4px; margin-top:30px}
+  .foe-row svg{width:clamp(44px,11vw,76px); height:auto}
+  .foe-row svg:last-child{width:clamp(58px,14vw,96px)}
+  .foe-caption{color:var(--muted); font-weight:700; font-size:.92rem; margin:8px 0 0}
+  .foe-caption b{color:var(--coral)}
+  @media (max-width:560px){
+    .steps{gap:8px; margin-top:28px}
+    .step{padding:14px 6px 12px; border-radius:16px}
+    .step .ico{width:44px; height:44px; font-size:1.3rem; border-radius:14px}
+    .step p{font-size:.86rem}
+    .step p small{font-size:.74rem}
+  }
+  .note{text-align:center; color:var(--muted); font-size:.88rem; margin-top:18px; line-height:1.7}
+
+  /* ---------- status bar ---------- */
+  .statusbar{
+    position:sticky; top:0; z-index:30; display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center;
+    background:var(--panel); border:2px solid var(--line); border-radius:16px;
+    padding:10px 16px; box-shadow:var(--shadow); margin-bottom:14px;
+  }
+  .stat{display:flex; flex-direction:column; line-height:1.25; position:relative}
+  .stat .label{font-size:.72rem; color:var(--muted); font-weight:700; letter-spacing:.06em}
+  .stat .value{font-size:1.18rem; font-weight:800; font-variant-numeric:tabular-nums}
+  .stat.balance .value{color:var(--green)}
+  .stat.balance.low .value{color:var(--red)}
+  .stat.fee .value{color:var(--coral)}
+  .stat.point .value{color:var(--cyan)}
+  .statusbar .spacer{flex:1}
+  .icon-btn{background:var(--panel2); color:var(--ink); border:2px solid var(--line); border-radius:12px;
+    padding:6px 14px; font-weight:700; font-size:.88rem; min-height:40px}
+  .progress{display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+  .pip{width:30px; height:30px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+    background:var(--panel2); border:2px solid var(--line); font-weight:800; font-size:.85rem; color:var(--muted)}
+  .pip.now{background:var(--violet); border-color:var(--violet); color:#fff}
+  .pip.done{background:var(--green); border-color:var(--green); color:#fff}
+  .pip.boss{border-color:var(--coral)}
+
+  /* ---------- battle layout ---------- */
+  .battle-grid{display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:14px; align-items:start}
+  @media (max-width:860px){ .battle-grid{grid-template-columns:minmax(0,1fr)} }
+  .stage{
+    position:relative; overflow:hidden; border-radius:22px; border:2px solid var(--line);
+    background:linear-gradient(150deg, var(--panel) 30%, color-mix(in srgb, var(--ecolor,#7c5cff) 26%, var(--panel)));
+    box-shadow:var(--shadow); padding:20px;
+    display:flex; gap:20px; align-items:center;
+  }
+  .enemy-art{flex:0 0 auto; width:min(230px,44vw); position:relative}
+  .enemy-art svg{width:100%; height:auto; display:block; animation:bob 2.6s ease-in-out infinite}
+  .enemy-art.hit svg{animation:shake .45s ease}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px) rotate(-2deg)}
+    45%{transform:translateX(8px) rotate(2deg)}70%{transform:translateX(-5px)}}
+  .enemy-info{flex:1; min-width:200px}
+  .enemy-info .stage-label{font-size:.8rem; font-weight:800; color:var(--muted); letter-spacing:.1em}
+  .enemy-info h2{font-size:clamp(1.5rem,4.5vw,2.1rem); font-weight:900; margin:2px 0 4px}
+  .enemy-info .line{color:var(--muted); font-size:.95rem; margin:0 0 12px}
+  .hpbar{height:20px; background:var(--panel2); border:2px solid var(--line); border-radius:999px; overflow:hidden; position:relative}
+  .hpbar .fill{height:100%; background:linear-gradient(90deg,var(--coral),#ff8a5c); border-radius:999px; transition:width .5s ease}
+  .hptext{font-weight:800; margin-top:5px; font-variant-numeric:tabular-nums}
+  .hptext .shield{color:var(--cyan); margin-left:10px}
+  .intent{display:inline-flex; align-items:center; gap:8px; margin-top:12px; background:var(--panel);
+    border:2px dashed var(--coral); color:var(--ink); border-radius:12px; padding:7px 14px; font-weight:800; font-size:.95rem}
+  .intent .tag{background:var(--coral); color:#fff; border-radius:8px; padding:2px 9px; font-size:.78rem}
+  .intent.calm{border-color:var(--line)}
+  .intent.calm .tag{background:var(--muted)}
+  @media (max-width:560px){
+    .stage{flex-direction:column; text-align:center; padding:16px 14px}
+    .enemy-info{min-width:0; width:100%}
+    .hpbar{max-width:340px; margin:0 auto}
+  }
+
+  /* ---------- active subs ---------- */
+  .subs-panel{margin-top:14px; background:var(--panel); border:2px solid var(--line); border-radius:18px;
+    padding:14px 16px; box-shadow:var(--shadow)}
+  .subs-panel h3{font-size:1rem; display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+  .subs-panel h3 .total{color:var(--coral); font-size:.92rem}
+  .subs-empty{color:var(--muted); font-size:.92rem; margin:8px 0 2px; line-height:1.7}
+  .subs-list{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+  .sub-chip{display:flex; align-items:center; gap:10px; background:var(--panel2); border:2px solid var(--violet);
+    border-radius:14px; padding:8px 8px 8px 12px}
+  .sub-chip .mono{width:36px; height:36px; border-radius:10px; background:var(--violet); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.05rem; flex:0 0 auto}
+  .sub-chip .meta{line-height:1.35}
+  .sub-chip .name{font-weight:800; font-size:.95rem}
+  .sub-chip .desc{color:var(--muted); font-size:.8rem}
+  .sub-chip .fee{color:var(--coral); font-weight:800; font-size:.85rem; white-space:nowrap}
+  .sub-chip .fee.free{color:var(--green)}
+  .cancel-btn{background:transparent; border:2px solid var(--line); color:var(--muted); border-radius:10px;
+    padding:5px 12px; font-weight:700; font-size:.85rem; min-height:38px}
+  .cancel-btn:not(:disabled):hover{border-color:var(--red); color:var(--red)}
+  .cancel-btn:disabled{opacity:.55; cursor:not-allowed}
+
+  /* ---------- hand & cards ---------- */
+  .hand-head{display:flex; align-items:baseline; gap:12px; margin:18px 2px 10px; flex-wrap:wrap}
+  .hand-head h3{font-size:1.05rem}
+  .hand-head .piles{color:var(--muted); font-size:.88rem; font-weight:700}
+  .hand{display:grid; grid-template-columns:repeat(auto-fill,minmax(138px,1fr)); gap:12px}
+  @media (max-width:560px){ .hand{grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:9px} }
+  .card{
+    position:relative; text-align:left; border-radius:16px; padding:0; overflow:hidden;
+    background:var(--card-bg); color:var(--card-ink);
+    border:3px solid #c9c9dd; box-shadow:0 6px 16px rgba(28,28,70,.18);
+    display:flex; flex-direction:column; min-height:176px; width:100%;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .card.rare{border-color:#4aa8e0}
+  .card.epic{border-color:var(--gold); box-shadow:0 6px 20px rgba(232,161,0,.45)}
+  button.card:not(:disabled):hover{transform:translateY(-6px); box-shadow:0 14px 24px rgba(28,28,70,.28)}
+  button.card:not(:disabled):active{transform:translateY(-2px) scale(.98)}
+  .card:disabled{opacity:.5; cursor:not-allowed; color:var(--card-ink)}
+  .card > span{display:block}
+  .card .head{display:flex; align-items:center; gap:8px; padding:9px 10px 7px; color:#fff}
+  .card.sub .head{background:linear-gradient(120deg,var(--violet),#9a6bff)}
+  .card.act .head{background:linear-gradient(120deg,#0b8fb0,var(--cyan))}
+  .card .cost{flex:0 0 auto; width:30px; height:30px; border-radius:50%; background:#fff; color:var(--violet-d);
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.05rem;
+    border:3px solid var(--yellow)}
+  .card .cname{font-weight:800; font-size:.98rem; line-height:1.3}
+  .card .art{display:flex; align-items:center; justify-content:center; padding:10px 0 2px}
+  .card .art .mono{width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center;
+    font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:1.7rem; color:#fff}
+  .card.sub .art .mono{background:linear-gradient(140deg,var(--violet),#b18cff)}
+  .card.act .art .mono{background:linear-gradient(140deg,#0b8fb0,#3fd2f2)}
+  .card .ctype{text-align:center; font-size:.72rem; font-weight:800; letter-spacing:.12em; color:#8a8aa8; margin-top:6px}
+  .card .cdesc{padding:5px 11px 10px; font-size:.86rem; line-height:1.6; text-align:center; flex:1}
+  .card .cdesc b{color:var(--violet-d)}
+  .card .foot{padding:7px 10px; font-size:.82rem; font-weight:800; text-align:center}
+  .card .foot.fee{background:#ffe9ee; color:#c22e4a}
+  .card .foot.free{background:#e2f7ec; color:#0f7a4a}
+  .card .foot.none{background:#eef0fa; color:#6a6a8f}
+  @media (max-width:560px){
+    .card{min-height:150px}
+    .card .head{padding:7px 8px 5px; gap:6px}
+    .card .cname{font-size:.8rem}
+    .card .art{padding:7px 0 0}
+    .card .cdesc{font-size:.78rem; line-height:1.55; padding:4px 8px 8px}
+    .card .art .mono{width:38px; height:38px; font-size:1.25rem; border-radius:12px}
+    .card .cost{width:25px; height:25px; font-size:.92rem; border-width:2px}
+    .card .foot{padding:6px 6px; font-size:.78rem}
+  }
+
+  /* ---------- bottom action bar ---------- */
+  .actionbar{
+    position:sticky; bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    z-index:30; margin-top:16px;
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--panel); border:2px solid var(--line); border-radius:18px;
+    padding:12px 16px; box-shadow:var(--shadow);
+  }
+  .energy{display:flex; align-items:center; gap:8px; font-weight:800}
+  .orbs{display:flex; gap:5px}
+  .orb{width:24px; height:24px; border-radius:50%; background:var(--panel2); border:2px solid var(--line)}
+  .orb.on{background:radial-gradient(circle at 35% 35%,#ffe29a,var(--yellow)); border-color:var(--gold)}
+  .end-btn{margin-left:auto; border:0; border-radius:999px; padding:13px 34px; min-height:52px;
+    background:linear-gradient(135deg,var(--coral),#ff8a5c); color:#fff; font-weight:800; font-size:1.08rem;
+    box-shadow:0 8px 20px rgba(255,90,118,.4); transition:transform .15s ease}
+  .end-btn:not(:disabled):hover{transform:translateY(-2px)}
+  .end-btn:disabled{opacity:.55; cursor:not-allowed}
+  .turn-label{font-weight:800; color:var(--muted)}
+
+  /* ---------- log ---------- */
+  .log-panel{background:var(--panel); border:2px solid var(--line); border-radius:18px; padding:14px 16px; box-shadow:var(--shadow)}
+  .log-panel h3{font-size:1rem; margin-bottom:10px}
+  .log-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px;
+    max-height:520px; overflow-y:auto; font-size:.88rem; line-height:1.6}
+  .log-list li{border-bottom:1px dashed var(--line); padding-bottom:6px; color:var(--muted)}
+  .log-list li b{color:var(--ink)}
+  .log-list li.good{color:var(--green)} .log-list li.bad{color:var(--red)}
+  @media (max-width:860px){ .log-list{max-height:220px} }
+  details.help{margin-top:14px; background:var(--panel); border:2px solid var(--line); border-radius:18px; padding:4px 16px}
+  details.help summary{cursor:pointer; font-weight:800; padding:12px 0; min-height:40px}
+  details.help ul{margin:0 0 14px; padding-left:1.2em; color:var(--muted); line-height:1.85; font-size:.92rem}
+
+  /* ---------- floating numbers ---------- */
+  .float-num{position:absolute; z-index:40; font-weight:800; font-size:1.5rem; pointer-events:none;
+    animation:floatUp 1.15s ease-out forwards; text-shadow:0 2px 0 rgba(255,255,255,.65); white-space:nowrap}
+  .float-num.dmg{color:var(--coral)} .float-num.heal{color:var(--green)}
+  .float-num.fee{color:var(--red); font-size:1.25rem} .float-num.block{color:var(--cyan); font-size:1.2rem}
+  @keyframes floatUp{0%{opacity:0; transform:translateY(8px) scale(.8)}
+    18%{opacity:1; transform:translateY(0) scale(1.12)}
+    100%{opacity:0; transform:translateY(-52px) scale(1)}}
+
+  /* ---------- reward / result ---------- */
+  .center-screen{text-align:center; padding:18px 0 6px}
+  .center-screen h2{font-size:clamp(1.7rem,5.5vw,2.5rem); font-weight:900; margin-bottom:8px}
+  .center-screen .sub{color:var(--muted); line-height:1.8; margin:0 auto 6px; max-width:620px}
+  .income{display:inline-block; background:#e2f7ec; color:#0f7a4a; border:2px solid var(--green);
+    font-weight:800; border-radius:999px; padding:8px 22px; margin:12px 0 4px; font-size:1.05rem}
+  @media (prefers-color-scheme: dark){ .income{background:#123626; color:#5fe3a1} }
+  .reward-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px;
+    max-width:760px; margin:20px auto 6px}
+  .reward-grid .card{min-height:210px}
+  .skip-btn{margin-top:18px; background:var(--panel); color:var(--ink); border:2px solid var(--line);
+    border-radius:999px; padding:12px 30px; font-weight:800; min-height:50px}
+  .skip-btn:hover{border-color:var(--green); color:var(--green)}
+  .rank{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:5rem; line-height:1; margin:10px 0 2px}
+  .rank.S{color:var(--gold)} .rank.A{color:var(--violet)} .rank.B{color:var(--cyan)} .rank.C{color:var(--muted)}
+  .score{font-size:1.3rem; font-weight:800}
+  .stats-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; max-width:720px; margin:22px auto}
+  .stats-grid .cell{background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:14px 10px}
+  .stats-grid .cell .v{font-size:1.35rem; font-weight:800; font-variant-numeric:tabular-nums}
+  .stats-grid .cell .k{color:var(--muted); font-size:.82rem; font-weight:700; margin-top:2px}
+  .result-text{background:var(--panel2); border:2px dashed var(--line); border-radius:14px; padding:14px 18px;
+    max-width:560px; margin:0 auto; line-height:1.8; font-size:.95rem; white-space:pre-line}
+  .btn-row{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:22px}
+  .primary-btn{border:0; border-radius:999px; padding:14px 40px; min-height:54px; color:#fff; font-weight:800;
+    font-size:1.1rem; background:linear-gradient(135deg,var(--violet),var(--coral));
+    box-shadow:0 10px 24px rgba(124,92,255,.38)}
+  .ghost-btn{background:var(--panel); color:var(--ink); border:2px solid var(--line); border-radius:999px;
+    padding:12px 28px; font-weight:800; min-height:54px}
+
+  /* ---------- deck modal ---------- */
+  .modal-backdrop{position:fixed; inset:0; z-index:60; background:rgba(10,10,30,.55);
+    display:flex; align-items:center; justify-content:center; padding:16px}
+  .modal-card{background:var(--panel); color:var(--ink); border-radius:20px; max-width:560px; width:100%;
+    max-height:84vh; overflow-y:auto; padding:20px; box-shadow:var(--shadow)}
+  .modal-card h3{font-size:1.2rem; margin-bottom:4px}
+  .modal-card .deck-meta{color:var(--muted); font-size:.9rem; margin-bottom:14px; line-height:1.7}
+  .deck-row{display:flex; align-items:center; gap:12px; padding:9px 4px; border-bottom:1px dashed var(--line)}
+  .deck-row .mono{width:38px; height:38px; border-radius:11px; color:#fff; font-weight:800;
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto}
+  .deck-row .mono.sub{background:var(--violet)} .deck-row .mono.act{background:var(--cyan)}
+  .deck-row .info{flex:1; line-height:1.4}
+  .deck-row .info .n{font-weight:800}
+  .deck-row .info .d{color:var(--muted); font-size:.83rem}
+  .deck-row .count{font-weight:800; color:var(--muted)}
+  .modal-close{margin-top:16px; width:100%}
+
+  @media (prefers-reduced-motion: reduce){
+    .enemy-art svg{animation:none}
+    .card,.start-btn,.end-btn{transition:none}
+    .float-num{animation-duration:.01s}
+  }
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+
+<script>
+"use strict";
+/* ================= カード定義 ================= */
+var DEFS = {
+  compare:{name:"比較検討", icon:"比", type:"act", cost:1, rarity:"common", dmg:7,
+    desc:"<b>7ダメージ</b>。"},
+  coupon:{name:"クーポン", icon:"券", type:"act", cost:1, rarity:"common", block:700,
+    desc:"ポイント<b>+700</b>（防御）。"},
+  freevideo:{name:"無料動画", icon:"映", type:"sub", cost:1, rarity:"common", fee:200, rec:{dmg:5},
+    desc:"契約時＆毎ターン：<b>5ダメージ</b>。"},
+  musiclite:{name:"音楽ライト", icon:"音", type:"sub", cost:1, rarity:"common", fee:200, rec:{block:400},
+    desc:"契約時＆毎ターン：ポイント<b>+400</b>。"},
+  kakeibo:{name:"家計簿チェック", icon:"家", type:"act", cost:0, rarity:"common", draw:1, block:300,
+    desc:"カードを<b>1枚</b>引く。ポイント<b>+300</b>。"},
+  /* --- 報酬プール --- */
+  video:{name:"動画見放題", icon:"映", type:"sub", cost:2, rarity:"rare", fee:400, rec:{dmg:10},
+    desc:"契約時＆毎ターン：<b>10ダメージ</b>。"},
+  musicpro:{name:"音楽プレミアム", icon:"音", type:"sub", cost:1, rarity:"common", fee:300, rec:{block:600},
+    desc:"契約時＆毎ターン：ポイント<b>+600</b>。"},
+  ebook:{name:"電子書籍読み放題", icon:"本", type:"sub", cost:1, rarity:"rare", fee:400, rec:{draw:1},
+    desc:"契約時＆毎ターン：カードを<b>1枚</b>引く。"},
+  cloud:{name:"クラウド保存", icon:"雲", type:"sub", cost:1, rarity:"common", fee:300, rec:{block:500, heal:300},
+    desc:"契約時＆毎ターン：ポイント<b>+500</b>、残高<b>+300円</b>。"},
+  ai:{name:"AIアシスタント", icon:"知", type:"sub", cost:2, rarity:"rare", fee:600, rec:{dmg:8, draw:1},
+    desc:"契約時＆毎ターン：<b>8ダメージ</b>、カードを<b>1枚</b>引く。"},
+  gamepass:{name:"ゲームパス", icon:"遊", type:"sub", cost:2, rarity:"rare", fee:600, rec:{dmg:12},
+    desc:"契約時＆毎ターン：<b>12ダメージ</b>。"},
+  gym:{name:"ジム通い放題", icon:"筋", type:"sub", cost:1, rarity:"common", fee:500, rec:{dmg:6, block:300},
+    desc:"契約時＆毎ターン：<b>6ダメージ</b>、ポイント<b>+300</b>。"},
+  meal:{name:"食材宅配", icon:"宅", type:"sub", cost:1, rarity:"common", fee:400, rec:{heal:800},
+    desc:"契約時＆毎ターン：残高<b>+800円</b>（キャッシュバック）。"},
+  english:{name:"オンライン英会話", icon:"英", type:"sub", cost:1, rarity:"common", fee:400, rec:{dmg:7},
+    desc:"契約時＆毎ターン：<b>7ダメージ</b>。"},
+  premium:{name:"プレミアム会員", icon:"会", type:"sub", cost:1, rarity:"common", fee:200, rec:{block:500},
+    desc:"契約時＆毎ターン：ポイント<b>+500</b>。送料無料。"},
+  fortune:{name:"占いアプリ", icon:"占", type:"sub", cost:0, rarity:"common", fee:300, rec:{draw:1},
+    desc:"契約時＆毎ターン：カードを<b>1枚</b>引く。契約コスト0。"},
+  vpn:{name:"VPN", icon:"盾", type:"sub", cost:1, rarity:"common", fee:400, rec:{block:800},
+    desc:"契約時＆毎ターン：ポイント<b>+800</b>。"},
+  trial:{name:"無料トライアル", icon:"試", type:"sub", cost:1, rarity:"rare", fee:800, trial:2, rec:{dmg:9},
+    desc:"契約時＆毎ターン：<b>9ダメージ</b>。最初の2回請求は<b>0円</b>、その後月額800円。"},
+  allinone:{name:"オールインワンプラン", icon:"全", type:"sub", cost:3, rarity:"epic", fee:1000, rec:{dmg:15, block:800, draw:1},
+    desc:"契約時＆毎ターン：<b>15ダメージ</b>、ポイント<b>+800</b>、カードを<b>1枚</b>引く。"},
+  fanclub:{name:"ファンクラブ", icon:"応", type:"sub", cost:1, rarity:"common", fee:400, rec:{dmg:5, heal:500},
+    desc:"契約時＆毎ターン：<b>5ダメージ</b>、残高<b>+500円</b>。"},
+  lump:{name:"一括払い", icon:"払", type:"act", cost:2, rarity:"rare", dmg:20, selfCost:1000,
+    desc:"<b>20ダメージ</b>。残高<b>-1,000円</b>。"},
+  synergy:{name:"契約パワー", icon:"力", type:"act", cost:1, rarity:"common", special:"synergyDmg",
+    desc:"契約中のサブスク1つにつき<b>7ダメージ</b>。"},
+  campaign:{name:"キャンペーン応募", icon:"当", type:"act", cost:0, rarity:"rare", heal:1500, draw:1, exhaust:true,
+    desc:"残高<b>+1,500円</b>、カードを<b>1枚</b>引く。このバトル中1回だけ。"},
+  halffee:{name:"請求半額クーポン", icon:"半", type:"act", cost:1, rarity:"common", block:500, special:"halfFee",
+    desc:"次回の月額請求が<b>半額</b>になる。ポイント<b>+500</b>。"},
+  pointday:{name:"ポイント倍デー", icon:"倍", type:"act", cost:1, rarity:"common", special:"blockPerSub",
+    desc:"ポイント<b>+400</b>。契約中のサブスク1つにつき追加で<b>+500</b>。"}
+};
+var STARTER = ["compare","compare","compare","compare","coupon","coupon","coupon","freevideo","musiclite","kakeibo"];
+var POOL = ["video","musicpro","ebook","cloud","ai","gamepass","gym","meal","english","premium",
+  "fortune","vpn","trial","allinone","fanclub","lump","synergy","campaign","halffee","pointday"];
+
+/* ================= 敵定義 ================= */
+var ENEMIES = [
+  {name:"退屈スライム", art:"slime", color:"#35c48d", hp:44, reward:2600,
+   line:"「ひまな時間を、全部もらうよ…」",
+   pattern:[{type:"atk",v:600},{type:"atk",v:400},{type:"atk",v:700}]},
+  {name:"作業の山", art:"mountain", color:"#e08a3c", hp:60, reward:2800,
+   line:"「締切は、待ってくれない。」",
+   pattern:[{type:"atk",v:700},{type:"charge"},{type:"atk",v:1400},{type:"atk",v:700}]},
+  {name:"運動不足ゴーレム", art:"golem", color:"#9a8a76", hp:72, reward:3000,
+   line:"「明日やる、を繰り返すのだ。」",
+   pattern:[{type:"atk",v:800},{type:"debuff"},{type:"atk",v:1000},{type:"guard",v:12}]},
+  {name:"データ消失バグ", art:"bug", color:"#e05260", hp:88, reward:3200,
+   line:"「保存してないデータは、消える。」",
+   pattern:[{type:"atk",v:800},{type:"hike"},{type:"atk",v:1100}]},
+  {name:"孤独な夜", art:"moon", color:"#5a6fd6", hp:102, reward:3400,
+   line:"「静かな夜が、長く続く…」",
+   pattern:[{type:"atk",v:1000},{type:"drain",v:700,heal:14},{type:"atk",v:1200}]},
+  {name:"値上げ大魔王", art:"demon", color:"#9333ea", hp:145, reward:0, boss:true,
+   line:"「すべての月額を、値上げしてやろう。」",
+   pattern:[{type:"atk",v:1200},{type:"hike"},{type:"atk",v:1500},{type:"charge"},{type:"atk",v:2200}]}
+];
+
+var MAX_BALANCE = 24000;
+var uidSeq = 1;
+function makeCard(defId){ return {uid:uidSeq++, defId:defId}; }
+function yen(n){ return "¥" + Math.round(n).toLocaleString("ja-JP"); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* ================= サウンド ================= */
+var audioCtx = null;
+function sfx(kind){
+  if(!G.sound) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var notes = {play:[520], hit:[190], hurt:[140], coin:[880,1320], contract:[660,880],
+      win:[523,659,784,1046], lose:[392,330,262], click:[700]}[kind] || [520];
+    notes.forEach(function(freq,i){
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = (kind==="hit"||kind==="hurt") ? "sawtooth" : "sine";
+      o.frequency.value = freq;
+      var t = audioCtx.currentTime + i*0.09;
+      g.gain.setValueAtTime(0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t+0.22);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t+0.25);
+    });
+  }catch(e){ /* 音が出なくてもゲームは続行 */ }
+}
+
+/* ================= ゲーム状態 ================= */
+var G = null;
+function newGame(){
+  uidSeq = 1;
+  G = {
+    screen:"title", sound:true, animating:false, showDeck:false,
+    balance:15000, block:0, energy:3, maxEnergy:3,
+    deck:[], drawPile:[], hand:[], discard:[], active:[],
+    stage:0, turn:1, enemy:null, enemyHp:0, enemyBlock:0, intentIdx:0,
+    nextFeeHalf:false, drawPenalty:0, log:[], floats:[],
+    rewardChoices:[], lastIncome:0, cleared:0, cause:"",
+    stats:{contracts:0, totalFees:0, damage:0, cardsPlayed:0, maxActive:0, totalTurns:0}
+  };
+}
+newGame();
+
+function addLog(html, cls){ G.log.unshift({html:html, cls:cls||""}); if(G.log.length>40) G.log.pop(); }
+var floatSeq = 1;
+function addFloat(target, text, cls){
+  var id = floatSeq++;
+  G.floats.push({id:id, target:target, text:text, cls:cls, left:30+Math.random()*34});
+  setTimeout(function(){
+    var el = document.querySelector('[data-fid="' + id + '"]');
+    if(el) el.remove();
+  }, 1250);
+}
+function deckFeeTotal(){
+  var sum=0;
+  G.deck.forEach(function(c){ var d=DEFS[c.defId]; if(d.type==="sub") sum+=d.fee; });
+  return sum;
+}
+function subFee(sub){
+  var d = DEFS[sub.defId];
+  if(d.trial && sub.paid < d.trial) return 0;
+  return d.fee + sub.feeBonus;
+}
+function activeFeeTotal(){
+  return G.active.reduce(function(s,sub){ return s+subFee(sub); },0);
+}
+function recSummary(rec){
+  var parts=[];
+  if(rec.dmg) parts.push(rec.dmg+"ダメージ");
+  if(rec.block) parts.push("ポイント+"+rec.block);
+  if(rec.heal) parts.push("残高+"+rec.heal+"円");
+  if(rec.draw) parts.push("1枚ドロー");
+  return parts.join(" / ");
+}
+
+/* ================= 敵アート (SVG) ================= */
+function enemySVG(art, color){
+  var eyes = '<circle cx="82" cy="86" r="7" fill="#23233f"/><circle cx="118" cy="86" r="7" fill="#23233f"/>'
+    + '<circle cx="84.5" cy="83.5" r="2.4" fill="#fff"/><circle cx="120.5" cy="83.5" r="2.4" fill="#fff"/>';
+  var mouth = '<path d="M88 104 Q100 113 112 104" stroke="#23233f" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  var body = "";
+  if(art==="slime"){
+    body = '<path d="M30 138 Q22 70 100 46 Q178 70 170 138 Q100 152 30 138 Z" fill="'+color+'"/>'
+      + '<ellipse cx="70" cy="72" rx="20" ry="11" fill="#ffffff" opacity=".45" transform="rotate(-18 70 72)"/>'
+      + '<path d="M100 46 Q104 30 118 26" stroke="'+color+'" stroke-width="7" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="121" cy="25" r="8" fill="#ffb703"/>' + eyes + mouth
+      + '<circle cx="62" cy="102" r="8" fill="#ff9db0" opacity=".8"/><circle cx="138" cy="102" r="8" fill="#ff9db0" opacity=".8"/>';
+  }else if(art==="mountain"){
+    body = '<polygon points="100,18 178,142 22,142" fill="'+color+'"/>'
+      + '<polygon points="100,18 128,64 112,56 100,68 87,55 73,63" fill="#fff"/>'
+      + '<rect x="34" y="118" width="34" height="24" rx="3" fill="#fff" transform="rotate(-8 51 130)"/>'
+      + '<rect x="134" y="116" width="34" height="24" rx="3" fill="#ffe9c9" transform="rotate(9 151 128)"/>'
+      + '<line x1="100" y1="18" x2="100" y2="2" stroke="#8a5a2a" stroke-width="4"/>'
+      + '<polygon points="100,2 122,8 100,15" fill="#ff5a76"/>' + eyes
+      + '<path d="M88 106 Q100 99 112 106" stroke="#23233f" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  }else if(art==="golem"){
+    body = '<rect x="18" y="78" width="30" height="58" rx="14" fill="'+color+'"/>'
+      + '<rect x="152" y="78" width="30" height="58" rx="14" fill="'+color+'"/>'
+      + '<rect x="48" y="34" width="104" height="108" rx="26" fill="'+color+'"/>'
+      + '<ellipse cx="100" cy="112" rx="30" ry="24" fill="#ffffff" opacity=".35"/>'
+      + '<path d="M66 78 Q76 84 86 78 M114 78 Q124 84 134 78" stroke="#23233f" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      + '<ellipse cx="100" cy="94" rx="9" ry="6" fill="#23233f"/>'
+      + '<text x="152" y="40" font-size="26" font-weight="800" fill="#7c5cff">Z</text>'
+      + '<text x="170" y="22" font-size="19" font-weight="800" fill="#7c5cff">z</text>';
+  }else if(art==="bug"){
+    body = '<path d="M52 96 L24 82 M50 116 L20 116 M56 134 L30 148 M148 96 L176 82 M150 116 L180 116 M144 134 L170 148" stroke="#7a2430" stroke-width="7" stroke-linecap="round"/>'
+      + '<ellipse cx="100" cy="104" rx="56" ry="46" fill="'+color+'"/>'
+      + '<path d="M100 60 L100 148" stroke="#7a2430" stroke-width="5"/>'
+      + '<circle cx="76" cy="92" r="10" fill="#7a2430" opacity=".55"/><circle cx="126" cy="122" r="12" fill="#7a2430" opacity=".55"/>'
+      + '<path d="M84 62 Q70 38 52 34 M116 62 Q130 38 148 34" stroke="#7a2430" stroke-width="6" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="50" cy="33" r="8" fill="#ffb703"/><circle cx="150" cy="33" r="8" fill="#ffb703"/>'
+      + '<path d="M72 80 L88 94 M88 80 L72 94 M112 80 L128 94 M128 80 L112 94" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'
+      + '<path d="M86 128 Q100 120 114 128" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>';
+  }else if(art==="moon"){
+    body = '<path d="M128 14 A72 72 0 1 0 128 146 A56 56 0 1 1 128 14 Z" fill="'+color+'"/>'
+      + '<polygon points="158,36 163,50 178,50 166,59 170,74 158,65 146,74 150,59 138,50 153,50" fill="#ffb703"/>'
+      + '<polygon points="176,96 180,106 190,106 182,112 185,122 176,116 167,122 170,112 162,106 172,106" fill="#ffe29a"/>'
+      + '<path d="M58 78 Q67 84 76 78 M58 108 Q67 102 76 108" stroke="#23233f" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="50" cy="94" r="7" fill="#aab8ff"/>';
+  }else{ /* demon */
+    body = '<path d="M52 52 Q30 18 52 6 Q66 30 74 44 Z" fill="#4a1d7a"/>'
+      + '<path d="M148 52 Q170 18 148 6 Q134 30 126 44 Z" fill="#4a1d7a"/>'
+      + '<circle cx="100" cy="92" r="58" fill="'+color+'"/>'
+      + '<polygon points="72,44 82,26 94,42 106,24 118,42 130,28 130,48 72,48" fill="#ffb703"/>'
+      + '<path d="M62 80 L90 90 M138 80 L110 90" stroke="#2a0a45" stroke-width="7" stroke-linecap="round"/>'
+      + '<circle cx="78" cy="96" r="7" fill="#ffe29a"/><circle cx="122" cy="96" r="7" fill="#ffe29a"/>'
+      + '<path d="M70 120 Q100 140 130 120 Q100 130 70 120 Z" fill="#2a0a45"/>'
+      + '<polygon points="82,124 88,124 85,134" fill="#fff"/><polygon points="112,124 118,124 115,134" fill="#fff"/>'
+      + '<text x="88" y="78" font-size="24" font-weight="900" fill="#ffe29a">¥</text>';
+  }
+  return '<svg viewBox="0 0 200 160" role="img" aria-label="敵のイラスト">' + body + '</svg>';
+}
+
+/* ================= カード表示 ================= */
+function cardHTML(card, action){
+  var d = DEFS[card.defId];
+  var foot, footCls;
+  if(d.type==="sub"){
+    if(d.trial){ foot = "月額 " + yen(d.fee) + "（最初2回は0円）"; footCls="free"; }
+    else { foot = "月額 " + yen(d.fee); footCls="fee"; }
+  }else{
+    foot = d.exhaust ? "使い切り" : "アクション"; footCls="none";
+  }
+  var inner =
+    '<span class="head"><span class="cost">' + d.cost + '</span><span class="cname">' + d.name + '</span></span>'
+    + '<span class="art"><span class="mono">' + d.icon + '</span></span>'
+    + '<span class="ctype">' + (d.type==="sub" ? "契約カード" : "アクション") + (d.rarity==="epic" ? " ・ 激レア" : d.rarity==="rare" ? " ・ レア" : "") + '</span>'
+    + '<span class="cdesc">' + d.desc + '</span>'
+    + '<span class="foot ' + footCls + '">' + foot + '</span>';
+  if(action === "hand"){
+    var playable = !G.animating && G.energy >= d.cost && !(d.selfCost && G.balance <= d.selfCost);
+    return '<button type="button" class="card ' + d.type + ' ' + d.rarity + '" data-action="play-card" data-uid="' + card.uid + '"'
+      + (playable ? "" : " disabled") + ' aria-label="' + d.name + '">' + inner + '</button>';
+  }
+  if(action === "reward"){
+    return '<button type="button" class="card ' + d.type + ' ' + d.rarity + '" data-action="reward-pick" data-def="' + card.defId + '"'
+      + ' aria-label="' + d.name + 'と契約する">' + inner + '</button>';
+  }
+  return '<div class="card ' + d.type + ' ' + d.rarity + '">' + inner + '</div>';
+}
+
+/* ================= 画面描画 ================= */
+function statusBarHTML(){
+  var pips = ENEMIES.map(function(e,i){
+    var cls = "pip" + (e.boss ? " boss" : "") + (i < G.cleared ? " done" : i === G.stage && G.screen==="battle" ? " now" : "");
+    return '<span class="' + cls + '" title="' + e.name + '">' + (i < G.cleared ? "✓" : (i+1)) + '</span>';
+  }).join("");
+  return '<div class="statusbar">'
+    + '<div class="stat balance' + (G.balance <= 3000 ? " low" : "") + '"><span class="label">残高（HP）</span>'
+    + '<span class="value" id="balance-value">' + yen(G.balance) + '</span></div>'
+    + '<div class="stat point"><span class="label">ポイント（防御）</span><span class="value">' + G.block.toLocaleString("ja-JP") + '</span></div>'
+    + '<div class="stat fee"><span class="label">契約中の月額合計</span><span class="value">' + yen(activeFeeTotal()) + '</span></div>'
+    + '<div class="spacer"></div>'
+    + '<div class="progress" aria-label="ステージ進行">' + pips + '</div>'
+    + '<button type="button" class="icon-btn" data-action="deck-open">デッキ ' + G.deck.length + '枚</button>'
+    + '<button type="button" class="icon-btn" data-action="sound-toggle" aria-pressed="' + G.sound + '">音 ' + (G.sound ? "ON" : "OFF") + '</button>'
+    + '</div>';
+}
+
+function intentInfo(){
+  var e = G.enemy, it = e.pattern[G.intentIdx % e.pattern.length];
+  var enrage = e.boss && G.enemyHp <= e.hp/2 ? 200 : 0;
+  if(it.type === "atk") return {label:"攻撃 " + yen(it.v + enrage) + " のダメージ", calm:false, it:it, enrage:enrage};
+  if(it.type === "drain") return {label:"攻撃 " + yen(it.v + enrage) + " ＋ 自分を回復", calm:false, it:it, enrage:enrage};
+  if(it.type === "charge") return {label:"力をためている…（次に大攻撃）", calm:true, it:it, enrage:enrage};
+  if(it.type === "guard") return {label:"バリア " + it.v + " を張る", calm:true, it:it, enrage:enrage};
+  if(it.type === "debuff") return {label:"眠気：次のターンの手札-1", calm:true, it:it, enrage:enrage};
+  if(it.type === "hike"){
+    if(G.active.length) return {label:"値上げ：契約中の月額が各+100円", calm:false, it:it, enrage:enrage};
+    return {label:"攻撃 " + yen(500 + enrage) + " のダメージ", calm:false, it:{type:"atk", v:500}, enrage:enrage};
+  }
+  return {label:"様子を見ている", calm:true, it:it, enrage:enrage};
+}
+
+function floatsHTML(target){
+  return G.floats.filter(function(f){ return f.target===target; }).map(function(f){
+    return '<span class="float-num ' + f.cls + '" data-fid="' + f.id + '" style="left:' + f.left + '%; top:34%">' + f.text + '</span>';
+  }).join("");
+}
+
+function battleHTML(){
+  var e = G.enemy, info = intentInfo();
+  var hpPct = Math.max(0, Math.round(G.enemyHp / e.hp * 100));
+  var subs = G.active.length ? G.active.map(function(sub){
+    var d = DEFS[sub.defId], fee = subFee(sub);
+    var feeText = fee === 0
+      ? '<span class="fee free">無料期間中（あと' + (d.trial - sub.paid) + '回）</span>'
+      : '<span class="fee">月額 ' + yen(fee) + '</span>';
+    var canCancel = sub.paid >= 1 && !G.animating;
+    return '<div class="sub-chip"><span class="mono">' + d.icon + '</span>'
+      + '<span class="meta"><span class="name">' + d.name + '</span><br>'
+      + '<span class="desc">' + recSummary(d.rec) + '</span><br>' + feeText + '</span>'
+      + '<button type="button" class="cancel-btn" data-action="cancel-sub" data-uid="' + sub.uid + '"'
+      + (canCancel ? "" : " disabled") + ' title="' + (sub.paid >= 1 ? "この契約を解約する" : "最低利用期間中（1回請求されると解約できます）") + '">'
+      + (sub.paid >= 1 ? "解約" : "最低利用期間中") + '</button></div>';
+  }).join("") : '<p class="subs-empty">まだ契約していません。手札の<b>契約カード</b>を使うと、毎ターン効果が発動します。ただしターン開始に月額が請求されます。</p>';
+
+  var orbs = "";
+  for(var i=0;i<G.maxEnergy;i++) orbs += '<span class="orb' + (i < G.energy ? " on" : "") + '"></span>';
+
+  return statusBarHTML()
+    + '<div class="battle-grid"><div>'
+    +   '<section class="stage" style="--ecolor:' + e.color + '">'
+    +     '<div class="enemy-art" id="enemy-art">' + enemySVG(e.art, e.color) + floatsHTML("enemy") + '</div>'
+    +     '<div class="enemy-info">'
+    +       '<div class="stage-label">ステージ ' + (G.stage+1) + ' / ' + ENEMIES.length + (e.boss ? " ・ ボス" : "") + '</div>'
+    +       '<h2>' + e.name + '</h2><p class="line">' + e.line + '</p>'
+    +       '<div class="hpbar"><div class="fill" style="width:' + hpPct + '%"></div></div>'
+    +       '<div class="hptext">HP ' + Math.max(0,G.enemyHp) + ' / ' + e.hp
+    +         (G.enemyBlock > 0 ? '<span class="shield">バリア ' + G.enemyBlock + '</span>' : '')
+    +         (e.boss && G.enemyHp <= e.hp/2 ? '<span style="color:var(--coral); margin-left:10px">怒り状態：攻撃+¥200</span>' : '')
+    +       '</div>'
+    +       '<div class="intent' + (info.calm ? " calm" : "") + '"><span class="tag">次の行動</span>' + info.label + '</div>'
+    +     '</div>'
+    +   '</section>'
+    +   '<section class="subs-panel"><h3>契約中のサブスク <span class="total">月額合計 ' + yen(activeFeeTotal()) + (G.nextFeeHalf ? "（次回請求は半額）" : "") + '</span></h3>'
+    +     (G.active.length ? '<div class="subs-list">' + subs + '</div>' : subs)
+    +   '</section>'
+    +   '<div class="hand-head"><h3>手札</h3><span class="piles">山札 ' + G.drawPile.length + '枚 ・ 捨て札 ' + G.discard.length + '枚</span></div>'
+    +   '<div class="hand">' + G.hand.map(function(c){ return cardHTML(c,"hand"); }).join("") + '</div>'
+    +   '<details class="help"><summary>遊び方・ルール</summary><ul>'
+    +     '<li>カード左上の数字は<b>エネルギー</b>消費。毎ターン3回復します。使わなかった手札はターン終了に捨てます。</li>'
+    +     '<li><b>契約カード</b>を使うと契約開始。契約した瞬間と、毎ターン開始に効果が発動します。</li>'
+    +     '<li>ターン開始に、契約中の<b>月額が残高から請求</b>されます。残高が0になると破産でゲームオーバー。</li>'
+    +     '<li>契約は、1回請求された後なら<b>解約</b>できます（最低利用期間）。集めすぎに注意。</li>'
+    +     '<li><b>ポイント</b>は敵の攻撃を肩代わりします。ターン開始にリセットされます。</li>'
+    +     '<li>敵を倒すと収入が入り、新しいサブスクと契約できます。見送ると残高+800円。</li>'
+    +   '</ul></details>'
+    + '</div>'
+    + '<aside class="log-panel"><h3>記録</h3><ul class="log-list" aria-live="polite">'
+    +   G.log.map(function(l){ return '<li class="' + l.cls + '">' + l.html + '</li>'; }).join("")
+    + '</ul></aside>'
+    + '</div>'
+    + '<div class="actionbar">'
+    +   '<span class="turn-label">' + G.turn + 'ターン目</span>'
+    +   '<span class="energy">エネルギー <span class="orbs">' + orbs + '</span> ' + G.energy + '/' + G.maxEnergy + '</span>'
+    +   '<button type="button" class="end-btn" data-action="end-turn"' + (G.animating ? " disabled" : "") + '>ターン終了</button>'
+    + '</div>';
+}
+
+function titleHTML(){
+  var foes = ENEMIES.map(function(e){ return enemySVG(e.art, e.color); }).join("");
+  return '<section class="hero">'
+    + '<h1><span class="hl">サブスク</span>を集めて、<br>敵を倒そう！</h1>'
+    + '<p class="lead">契約するほど強くなる。<br>でも毎ターン、<span class="hl2">月額が請求</span>される。</p>'
+    + '<button type="button" class="start-btn" data-action="start">はじめる</button>'
+    + '<div class="steps">'
+    +   '<div class="step"><span class="ico">戦</span><p>カードで攻撃<small>手札から選ぶ</small></p></div>'
+    +   '<div class="step"><span class="ico">契</span><p>契約で強化<small>毎ターン自動発動</small></p></div>'
+    +   '<div class="step"><span class="ico">¥</span><p>月額に注意<small>残高が0で破産</small></p></div>'
+    + '</div>'
+    + '<div class="foe-row" aria-hidden="true">' + foes + '</div>'
+    + '<p class="foe-caption">全6ステージ。最後は<b>値上げ大魔王</b></p>'
+    + '</section>';
+}
+
+function rewardHTML(){
+  var e = ENEMIES[G.stage];
+  return statusBarHTML()
+    + '<section class="center-screen">'
+    + '<h2>' + e.name + 'を倒した！</h2>'
+    + '<p class="sub">新しいサブスクと契約して、デッキを強化しよう。<br>'
+    + '現在のデッキ内サブスク月額合計（全部契約した場合）：<b>' + yen(deckFeeTotal()) + '</b></p>'
+    + '<div><span class="income">収入 +' + yen(G.lastIncome) + '（残高 ' + yen(G.balance) + '）</span></div>'
+    + '<div class="reward-grid">'
+    +   G.rewardChoices.map(function(id){ return cardHTML({uid:0, defId:id}, "reward"); }).join("")
+    + '</div>'
+    + '<button type="button" class="skip-btn" data-action="reward-skip">契約を見送る（残高+800円）</button>'
+    + '</section>';
+}
+
+function scoreAndRank(won){
+  var score = Math.max(0, G.balance) + G.cleared * 1500 + G.stats.contracts * 300 + (won ? 3000 : 0);
+  var rank = score >= 27000 ? "S" : score >= 21500 ? "A" : score >= 15500 ? "B" : "C";
+  return {score:score, rank:rank};
+}
+
+function resultHTML(won){
+  var sr = scoreAndRank(won);
+  var text = (won ? "値上げ大魔王を倒した！" : G.cause)
+    + "\nランク " + sr.rank + " ／ スコア " + sr.score.toLocaleString("ja-JP")
+    + "\n残高 " + yen(Math.max(0,G.balance)) + " ／ 契約したサブスク " + G.stats.contracts + "件"
+    + "\n支払った月額の合計 " + yen(G.stats.totalFees);
+  return '<section class="center-screen">'
+    + '<h2>' + (won ? "全契約、制覇！" : "破産…") + '</h2>'
+    + '<p class="sub">' + (won
+        ? "値上げ大魔王を退け、サブスク生活を守り抜いた。集めた契約は、あなたの味方だ。"
+        : esc(G.cause) + " 集めすぎは禁物。次は解約のタイミングも見極めよう。") + '</p>'
+    + '<div class="rank ' + sr.rank + '">' + sr.rank + '</div>'
+    + '<div class="score">スコア ' + sr.score.toLocaleString("ja-JP") + '</div>'
+    + '<div class="stats-grid">'
+    +   '<div class="cell"><div class="v">' + yen(Math.max(0,G.balance)) + '</div><div class="k">最終残高</div></div>'
+    +   '<div class="cell"><div class="v">' + G.cleared + ' / ' + ENEMIES.length + '</div><div class="k">倒した敵</div></div>'
+    +   '<div class="cell"><div class="v">' + G.stats.contracts + '件</div><div class="k">新規契約</div></div>'
+    +   '<div class="cell"><div class="v">' + yen(G.stats.totalFees) + '</div><div class="k">支払った月額合計</div></div>'
+    +   '<div class="cell"><div class="v">' + G.stats.maxActive + '件</div><div class="k">同時契約の最大</div></div>'
+    +   '<div class="cell"><div class="v">' + G.stats.totalTurns + '</div><div class="k">総ターン数</div></div>'
+    + '</div>'
+    + '<div class="result-text" id="result-text">' + esc(text) + '</div>'
+    + '<div class="btn-row">'
+    +   '<button type="button" class="primary-btn" data-action="start">もう一度プレイ</button>'
+    +   '<button type="button" class="ghost-btn" data-action="copy-result">結果をコピー</button>'
+    + '</div>'
+    + '<p class="note" id="copy-note" aria-live="polite"></p>'
+    + '</section>';
+}
+
+function deckModalHTML(){
+  if(!G.showDeck) return "";
+  var counts = {};
+  G.deck.forEach(function(c){ counts[c.defId] = (counts[c.defId]||0)+1; });
+  var rows = Object.keys(counts).sort(function(a,b){
+    var da=DEFS[a], db=DEFS[b];
+    if(da.type !== db.type) return da.type === "sub" ? -1 : 1;
+    return da.name.localeCompare(db.name, "ja");
+  }).map(function(id){
+    var d = DEFS[id];
+    return '<div class="deck-row"><span class="mono ' + d.type + '">' + d.icon + '</span>'
+      + '<span class="info"><span class="n">' + d.name + '</span> '
+      + '<span class="d">コスト' + d.cost + (d.type==="sub" ? " ・ 月額" + yen(d.fee) : "") + '</span><br>'
+      + '<span class="d">' + d.desc.replace(/<[^>]+>/g,"") + '</span></span>'
+      + '<span class="count">×' + counts[id] + '</span></div>';
+  }).join("");
+  return '<div class="modal-backdrop" data-action="deck-close"><div class="modal-card" role="dialog" aria-modal="true" aria-label="デッキ一覧">'
+    + '<h3>デッキ（' + G.deck.length + '枚）</h3>'
+    + '<p class="deck-meta">サブスク月額合計（全部契約した場合）：<b>' + yen(deckFeeTotal()) + '</b></p>'
+    + rows
+    + '<button type="button" class="ghost-btn modal-close" data-action="deck-close-btn">閉じる</button>'
+    + '</div></div>';
+}
+
+function render(){
+  var html = "";
+  if(G.screen === "title") html = titleHTML();
+  else if(G.screen === "battle") html = battleHTML();
+  else if(G.screen === "reward") html = rewardHTML();
+  else if(G.screen === "victory") html = resultHTML(true);
+  else if(G.screen === "gameover") html = resultHTML(false);
+  document.getElementById("app").innerHTML = html + deckModalHTML();
+  G.floats = [];
+}
+
+/* ================= 戦闘ロジック ================= */
+function drawCards(n){
+  for(var i=0;i<n;i++){
+    if(G.hand.length >= 10) return;
+    if(!G.drawPile.length){
+      if(!G.discard.length) return;
+      G.drawPile = shuffle(G.discard); G.discard = [];
+      addLog("捨て札をシャッフルして山札に戻した。");
+    }
+    G.hand.push(G.drawPile.pop());
+  }
+}
+
+function damageEnemy(n, sourceName){
+  if(n <= 0 || G.enemyHp <= 0) return;
+  var absorbed = Math.min(G.enemyBlock, n);
+  G.enemyBlock -= absorbed;
+  var dealt = n - absorbed;
+  G.enemyHp -= dealt;
+  G.stats.damage += dealt;
+  addFloat("enemy", "-" + dealt + (absorbed ? "（バリア" + absorbed + "）" : ""), "dmg");
+  if(sourceName) addLog("<b>" + sourceName + "</b>で " + dealt + "ダメージ" + (absorbed ? "（バリアが" + absorbed + "吸収）" : "") + "。");
+}
+
+function gainBlock(n){
+  if(n <= 0) return;
+  G.block += n;
+  addFloat("enemy", "ポイント+" + n, "block");
+}
+function healBalance(n){
+  if(n <= 0) return;
+  G.balance = Math.min(MAX_BALANCE, G.balance + n);
+  addFloat("enemy", "+" + yen(n), "heal");
+}
+
+function applyRecurring(rec, sourceName){
+  var extraDraw = 0;
+  if(rec.dmg) damageEnemy(rec.dmg, sourceName);
+  if(rec.block) gainBlock(rec.block);
+  if(rec.heal) healBalance(rec.heal);
+  if(rec.draw) extraDraw += rec.draw;
+  return extraDraw;
+}
+
+function checkEnemyDead(){
+  if(G.enemyHp > 0 || G.screen !== "battle") return false;
+  G.animating = true;
+  sfx("win");
+  addLog("<b>" + G.enemy.name + "</b>を倒した！", "good");
+  render();
+  setTimeout(function(){
+    G.cleared = G.stage + 1;
+    G.animating = false;
+    if(G.enemy.boss){
+      G.screen = "victory";
+    }else{
+      G.lastIncome = G.enemy.reward;
+      G.balance = Math.min(MAX_BALANCE, G.balance + G.lastIncome);
+      G.rewardChoices = pickRewards();
+      G.screen = "reward";
+    }
+    window.scrollTo(0,0);
+    render();
+  }, 800);
+  return true;
+}
+
+function gameOver(cause){
+  G.cause = cause;
+  G.balance = Math.max(0, G.balance);
+  G.animating = false;
+  G.screen = "gameover";
+  sfx("lose");
+  window.scrollTo(0,0);
+  render();
+}
+
+function pickRewards(){
+  var weights = {common:60, rare:30, epic:10};
+  var chosen = [];
+  while(chosen.length < 3){
+    var total = POOL.reduce(function(s,id){ return chosen.indexOf(id)>=0 ? s : s + weights[DEFS[id].rarity]; },0);
+    var r = Math.random() * total, pick = POOL[0];
+    for(var i=0;i<POOL.length;i++){
+      if(chosen.indexOf(POOL[i]) >= 0) continue;
+      r -= weights[DEFS[POOL[i]].rarity];
+      if(r <= 0){ pick = POOL[i]; break; }
+    }
+    chosen.push(pick);
+  }
+  return chosen;
+}
+
+function startBattle(){
+  G.enemy = ENEMIES[G.stage];
+  G.enemyHp = G.enemy.hp;
+  G.enemyBlock = 0;
+  G.intentIdx = 0;
+  G.turn = 1;
+  G.block = 0;
+  G.energy = G.maxEnergy;
+  G.active = [];
+  G.hand = [];
+  G.discard = [];
+  G.nextFeeHalf = false;
+  G.drawPenalty = 0;
+  G.drawPile = shuffle(G.deck.slice());
+  G.floats = [];
+  G.screen = "battle";
+  drawCards(5);
+  addLog("<b>" + G.enemy.name + "</b>が現れた！" + G.enemy.line);
+  window.scrollTo(0,0);
+  render();
+}
+
+function startGame(){
+  var sound = G.sound;
+  newGame();
+  G.sound = sound;
+  G.deck = STARTER.map(makeCard);
+  G.stage = 0;
+  sfx("contract");
+  startBattle();
+}
+
+function playCard(uid){
+  if(G.animating || G.screen !== "battle") return;
+  var idx = G.hand.findIndex(function(c){ return c.uid === uid; });
+  if(idx < 0) return;
+  var card = G.hand[idx], d = DEFS[card.defId];
+  if(G.energy < d.cost) return;
+  if(d.selfCost && G.balance <= d.selfCost) return;
+  G.energy -= d.cost;
+  G.hand.splice(idx,1);
+  G.stats.cardsPlayed++;
+
+  if(d.type === "sub"){
+    var sub = {uid:card.uid, defId:card.defId, feeBonus:0, paid:0};
+    G.active.push(sub);
+    G.stats.maxActive = Math.max(G.stats.maxActive, G.active.length);
+    sfx("contract");
+    addLog("<b>" + d.name + "</b>と契約した！（月額" + yen(subFee(sub)) + (d.trial ? "、最初2回は0円" : "") + "）", "good");
+    var extra = applyRecurring(d.rec, d.name);
+    if(extra) drawCards(extra);
+  }else{
+    sfx(d.dmg || d.special === "synergyDmg" ? "hit" : "play");
+    if(d.selfCost){
+      G.balance -= d.selfCost;
+      addLog("<b>" + d.name + "</b>：残高-" + yen(d.selfCost) + "。", "bad");
+    }
+    if(d.special === "synergyDmg"){
+      var dmg = G.active.length * 7;
+      if(dmg > 0) damageEnemy(dmg, d.name);
+      else addLog("<b>" + d.name + "</b>：契約中サブスクがなく、効果なし…", "bad");
+    }else if(d.special === "blockPerSub"){
+      gainBlock(400 + G.active.length * 500);
+      addLog("<b>" + d.name + "</b>：ポイント+" + (400 + G.active.length*500) + "。");
+    }else if(d.special === "halfFee"){
+      G.nextFeeHalf = true;
+      addLog("<b>" + d.name + "</b>：次回の月額請求が半額になる。", "good");
+    }
+    if(d.dmg) damageEnemy(d.dmg, d.name);
+    if(d.block) gainBlock(d.block);
+    if(d.heal){ healBalance(d.heal); addLog("<b>" + d.name + "</b>：残高+" + yen(d.heal) + "。", "good"); }
+    if(d.draw) drawCards(d.draw);
+    if(!d.exhaust) G.discard.push(card);
+  }
+  render();
+  var art = document.getElementById("enemy-art");
+  if(art && (d.dmg || d.special === "synergyDmg" || (d.rec && d.rec.dmg))) art.classList.add("hit");
+  checkEnemyDead();
+}
+
+function cancelSub(uid){
+  if(G.animating) return;
+  var idx = G.active.findIndex(function(s){ return s.uid === uid; });
+  if(idx < 0) return;
+  var sub = G.active[idx];
+  if(sub.paid < 1) return;
+  G.active.splice(idx,1);
+  G.discard.push({uid:sub.uid, defId:sub.defId});
+  sfx("click");
+  addLog("<b>" + DEFS[sub.defId].name + "</b>を解約した。月額" + yen(subFee(sub)) + "が浮く。");
+  render();
+}
+
+function enemyAttack(amount){
+  var absorbed = Math.min(G.block, amount);
+  G.block -= absorbed;
+  var dealt = amount - absorbed;
+  G.balance -= dealt;
+  addFloat("enemy", "-" + yen(dealt), "fee");
+  sfx("hurt");
+  addLog("<b>" + G.enemy.name + "</b>の攻撃！" + yen(amount) + "のダメージ"
+    + (absorbed ? "（ポイントが" + yen(absorbed) + "肩代わり）" : "") + "。", "bad");
+  return dealt;
+}
+
+async function endTurn(){
+  if(G.animating || G.screen !== "battle") return;
+  G.animating = true;
+  G.stats.totalTurns++;
+  G.discard = G.discard.concat(G.hand);
+  G.hand = [];
+  render();
+  await sleep(420);
+
+  /* 敵の行動 */
+  var info = intentInfo(), it = info.it;
+  if(it.type === "atk"){
+    enemyAttack(it.v + info.enrage);
+  }else if(it.type === "drain"){
+    enemyAttack(it.v + info.enrage);
+    G.enemyHp = Math.min(G.enemy.hp, G.enemyHp + it.heal);
+    addFloat("enemy", "HP+" + it.heal, "heal");
+    addLog("<b>" + G.enemy.name + "</b>はHPを" + it.heal + "回復した。", "bad");
+  }else if(it.type === "charge"){
+    addLog("<b>" + G.enemy.name + "</b>は力をためている…", "bad");
+    sfx("click");
+  }else if(it.type === "guard"){
+    G.enemyBlock += it.v;
+    addLog("<b>" + G.enemy.name + "</b>はバリア" + it.v + "を張った。");
+    sfx("click");
+  }else if(it.type === "debuff"){
+    G.drawPenalty = 1;
+    addLog("<b>" + G.enemy.name + "</b>の眠気攻撃！次のターンの手札-1。", "bad");
+    sfx("hurt");
+  }else if(it.type === "hike"){
+    G.active.forEach(function(sub){ sub.feeBonus += 100; });
+    addLog("<b>" + G.enemy.name + "</b>の値上げ！契約中の月額が各+100円になった。", "bad");
+    addFloat("enemy", "値上げ！", "fee");
+    sfx("hurt");
+  }
+  G.intentIdx++;
+  render();
+  await sleep(720);
+  if(G.balance <= 0){ gameOver("敵の攻撃で残高が尽き、破産してしまった。"); return; }
+
+  /* 新ターン：請求 → 契約効果 → ドロー */
+  G.turn++;
+  G.block = 0;
+  G.energy = G.maxEnergy;
+  var feeTotal = activeFeeTotal();
+  var charged = feeTotal;
+  if(G.nextFeeHalf && feeTotal > 0){
+    charged = Math.round(feeTotal / 2 / 100) * 100;
+    addLog("請求半額クーポン適用：" + yen(feeTotal) + " → <b>" + yen(charged) + "</b>。", "good");
+  }
+  G.nextFeeHalf = false;
+  G.active.forEach(function(sub){
+    var d = DEFS[sub.defId];
+    sub.paid++;
+    if(d.trial && sub.paid === d.trial){
+      addLog("<b>" + d.name + "</b>の無料期間が終了。次回から月額" + yen(subFee(sub)) + "が請求されます。", "bad");
+    }
+  });
+  if(charged > 0){
+    G.balance -= charged;
+    G.stats.totalFees += charged;
+    addFloat("enemy", "月額 -" + yen(charged), "fee");
+    addLog("月額請求：契約中" + G.active.length + "件で合計<b>" + yen(charged) + "</b>。", "bad");
+    sfx("coin");
+  }else if(G.active.length){
+    addLog("月額請求：無料期間中のため<b>0円</b>。", "good");
+  }
+  render();
+  await sleep(650);
+  if(G.balance <= 0){ gameOver("月額請求で残高が尽き、破産してしまった。"); return; }
+
+  var extraDraw = 0;
+  G.active.slice().forEach(function(sub){
+    extraDraw += applyRecurring(DEFS[sub.defId].rec, DEFS[sub.defId].name);
+  });
+  if(G.active.length) sfx("play");
+  var drawCount = Math.max(3, 5 - G.drawPenalty) + extraDraw;
+  G.drawPenalty = 0;
+  drawCards(drawCount);
+  G.animating = false;
+  render();
+  checkEnemyDead();
+}
+
+/* ================= イベント ================= */
+document.addEventListener("click", function(ev){
+  var el = ev.target.closest("[data-action]");
+  if(!el) return;
+  var action = el.getAttribute("data-action");
+  if(action === "start"){ startGame(); }
+  else if(action === "play-card"){ playCard(Number(el.getAttribute("data-uid"))); }
+  else if(action === "end-turn"){ endTurn(); }
+  else if(action === "cancel-sub"){ cancelSub(Number(el.getAttribute("data-uid"))); }
+  else if(action === "deck-open"){ G.showDeck = true; render(); }
+  else if(action === "deck-close-btn"){ G.showDeck = false; render(); }
+  else if(action === "deck-close"){
+    if(ev.target.classList.contains("modal-backdrop")){ G.showDeck = false; render(); }
+  }
+  else if(action === "sound-toggle"){ G.sound = !G.sound; if(G.sound) sfx("click"); render(); }
+  else if(action === "reward-pick"){
+    var defId = el.getAttribute("data-def");
+    G.deck.push(makeCard(defId));
+    G.stats.contracts++;
+    sfx("contract");
+    addLog("<b>" + DEFS[defId].name + "</b>の契約カードをデッキに追加した。", "good");
+    G.stage++;
+    startBattle();
+  }
+  else if(action === "reward-skip"){
+    G.balance = Math.min(MAX_BALANCE, G.balance + 800);
+    sfx("coin");
+    addLog("契約を見送り、残高+800円。", "good");
+    G.stage++;
+    startBattle();
+  }
+  else if(action === "copy-result"){
+    var text = document.getElementById("result-text").textContent;
+    var note = document.getElementById("copy-note");
+    function done(){ if(note) note.textContent = "コピーしました。"; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){
+        if(note) note.textContent = "コピーできませんでした。上のテキストを選択してコピーしてください。";
+      });
+    }else if(note){
+      note.textContent = "上のテキストを選択してコピーしてください。";
+    }
+  }
+});
+
+render();
+</script>
+</body>
+</html>
