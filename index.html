@@ -116,10 +116,7 @@
   }
   .enemy-art{flex:0 0 auto; width:min(230px,44vw); position:relative}
   .enemy-art svg{width:100%; height:auto; display:block; animation:bob 2.6s ease-in-out infinite}
-  .enemy-art.hit svg{animation:shake .45s ease}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px) rotate(-2deg)}
-    45%{transform:translateX(8px) rotate(2deg)}70%{transform:translateX(-5px)}}
   .enemy-info{flex:1; min-width:200px}
   .enemy-info .stage-label{font-size:.8rem; font-weight:800; color:var(--muted); letter-spacing:.1em}
   .enemy-info h2{font-size:clamp(1.5rem,4.5vw,2.1rem); font-weight:900; margin:2px 0 4px}
@@ -241,15 +238,6 @@
   details.help summary{cursor:pointer; font-weight:800; padding:12px 0; min-height:40px}
   details.help ul{margin:0 0 14px; padding-left:1.2em; color:var(--muted); line-height:1.85; font-size:.92rem}
 
-  /* ---------- floating numbers ---------- */
-  .float-num{position:absolute; z-index:40; font-weight:800; font-size:1.5rem; pointer-events:none;
-    animation:floatUp 1.15s ease-out forwards; text-shadow:0 2px 0 rgba(255,255,255,.65); white-space:nowrap}
-  .float-num.dmg{color:var(--coral)} .float-num.heal{color:var(--green)}
-  .float-num.fee{color:var(--red); font-size:1.25rem} .float-num.block{color:var(--cyan); font-size:1.2rem}
-  @keyframes floatUp{0%{opacity:0; transform:translateY(8px) scale(.8)}
-    18%{opacity:1; transform:translateY(0) scale(1.12)}
-    100%{opacity:0; transform:translateY(-52px) scale(1)}}
-
   /* ---------- reward / result ---------- */
   .center-screen{text-align:center; padding:18px 0 6px}
   .center-screen h2{font-size:clamp(1.7rem,5.5vw,2.5rem); font-weight:900; margin-bottom:8px}
@@ -296,15 +284,156 @@
   .deck-row .count{font-weight:800; color:var(--muted)}
   .modal-close{margin-top:16px; width:100%}
 
+  /* ---------- 演出（見た目だけ。ゲームの計算には影響しない） ---------- */
+  button{touch-action:manipulation}
+  .icon-btn,.cancel-btn{min-height:44px}
+  .hpbar .ghost{position:absolute; inset:0 auto 0 0; background:#ffd166; border-radius:999px}
+  .hpbar .fill{position:relative; transition:none}
+
+  #fx{position:fixed; inset:0; z-index:50; overflow:hidden; pointer-events:none; contain:strict}
+  #fx > *{position:absolute}
+  .fx-num{font-weight:800; font-size:1.7rem; line-height:1; white-space:nowrap; font-variant-numeric:tabular-nums;
+    text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff,0 3px 0 #fff,0 -3px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff,0 6px 10px rgba(0,0,0,.35)}
+  .fx-num.dmg{color:#e8294b; font-size:2.5rem}
+  .fx-num.dmg.big{font-size:3.4rem}
+  .fx-num.heal{color:#0f8a53}
+  .fx-num.pill{font-size:1.15rem; color:#fff; text-shadow:none; padding:8px 14px; border-radius:999px;
+    border:2px solid #fff; box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .fx-num.pill.heal,.fx-num.pill.free{background:#0f7a4a}
+  .fx-num.pill.block{background:#0a7690}
+  .fx-num.pill.hurt{background:#c4213f; font-size:1.45rem}
+  .fx-num.pill.fee{background:#b02a48}
+  .fx-dot{border-radius:50%}
+  .fx-coin{width:24px; height:24px; border-radius:50%; background:#ffb703; border:2px solid #b87d00; color:#6b4700;
+    font-weight:800; font-size:.8rem; display:flex; align-items:center; justify-content:center}
+  .fx-ring{width:120px; height:120px; border-radius:50%; border:8px solid var(--c,#ff5a76)}
+  .fx-slash{width:190px; height:12px; border-radius:50%; background:linear-gradient(90deg,transparent,#fff 30%,#ffd166 60%,transparent);
+    box-shadow:0 0 14px #ff5a76}
+  .fx-vig{inset:0}
+  .fx-card{margin:0; will-change:transform}
+  .fx-bill{left:50%; top:44%; width:min(270px,76vw); background:#fffdf6; color:#23233f; padding:14px 18px 18px; text-align:center;
+    box-shadow:0 16px 40px rgba(0,0,0,.45); border-top:8px solid #ff5a76;
+    clip-path:polygon(0 0,100% 0,100% 94%,95% 100%,90% 94%,85% 100%,80% 94%,75% 100%,70% 94%,65% 100%,60% 94%,55% 100%,50% 94%,45% 100%,40% 94%,35% 100%,30% 94%,25% 100%,20% 94%,15% 100%,10% 94%,5% 100%,0 94%)}
+  .fx-bill .t{font-weight:800; font-size:.95rem}
+  .fx-bill .a{font-weight:800; font-size:2.1rem; line-height:1.3; color:#c22e4a; font-variant-numeric:tabular-nums}
+  .fx-bill .h{font-weight:800; font-size:.9rem; color:#0f7a4a}
+  .fx-bill.free{border-top-color:#1fae6b}
+  .fx-bill.free .a{color:#0f7a4a}
+  .fx-banner{left:0; right:0; top:42%; padding:16px 12px; text-align:center; color:#fff; background:rgba(28,28,56,.9);
+    font-family:"Zen Maru Gothic","M PLUS Rounded 1c",sans-serif; font-weight:900}
+  .fx-banner .m{font-size:clamp(1.8rem,9vw,3.4rem); line-height:1.25}
+  .fx-banner .s{font-size:1rem}
+  .fx-banner.defeat{background:linear-gradient(90deg,transparent,rgba(196,33,63,.95) 20%,rgba(196,33,63,.95) 80%,transparent)}
+  .fx-banner.boss{padding:0; background:#1d0833}
+  .fx-banner.boss .in{padding:16px 12px 18px}
+  .fx-banner.boss .s{color:#ffd166}
+  .fx-banner.boss .tape{height:16px; background:repeating-linear-gradient(-45deg,#ffb703 0 14px,#1d0833 14px 28px)}
+  .fx-peek{left:14px; right:14px; margin:0 auto; max-width:420px; background:var(--panel); color:var(--ink); border:2px solid #ff5a76;
+    border-radius:14px; padding:8px 14px 10px; box-shadow:0 8px 20px rgba(0,0,0,.3); font-weight:800; font-size:.9rem}
+  .fx-peek .r{display:flex; justify-content:space-between; margin-bottom:5px}
+  .fx-peek .hpbar{height:14px; max-width:none}
+
+  .enemy-art.charged::before,.enemy-art.rage::before{content:""; position:absolute; inset:4%; border-radius:50%;
+    background:radial-gradient(circle,rgba(255,140,0,.75),transparent 68%); animation:fxAura .8s ease-in-out infinite alternate}
+  .enemy-art.rage::before{background:radial-gradient(circle,rgba(255,40,70,.7),transparent 68%)}
+  .enemy-art svg{position:relative}
+  .enemy-art.guarded::after{content:""; position:absolute; inset:-2% 3%; border-radius:50%; border:5px solid var(--cyan);
+    background:rgba(14,165,198,.16)}
+  .enemy-art.charged::before,.enemy-art.rage::before{inset:-12%}
+  @keyframes fxAura{from{transform:scale(.85); opacity:.55}to{transform:scale(1.12); opacity:1}}
+  .enemy-art.enter{animation:fxEnter .45s cubic-bezier(.2,1.4,.4,1) both}
+  .enemy-art.enter.boss{animation:fxBossIn .55s .35s cubic-bezier(.3,0,.3,1.2) both}
+  @keyframes fxEnter{from{transform:translateX(60px) scale(.6); opacity:0}}
+  @keyframes fxBossIn{from{transform:translateY(-140px) scale(2); opacity:0}}
+  .enemy-art.dead{animation:fxDead .56s .2s ease-in both}
+  .enemy-art.dead svg{animation:none}
+  @keyframes fxDead{0%{filter:none}25%{transform:scale(1.18) rotate(-5deg); filter:brightness(3) saturate(0)}
+    100%{transform:scale(.05) rotate(35deg); opacity:0; filter:brightness(3) saturate(0)}}
+  .hand .card.deal{animation:fxDeal .26s ease-out backwards}
+  @keyframes fxDeal{from{transform:translateY(46px) scale(.8) rotate(5deg); opacity:0}}
+  .sub-chip.join{animation:fxJoin .42s .16s cubic-bezier(.2,1.6,.4,1) backwards}
+  @keyframes fxJoin{from{transform:scale(.4); opacity:0}}
+  .reward-grid.enter .card{animation:fxDeal .34s ease-out backwards}
+  .reward-grid.enter .card:nth-child(2){animation-delay:.08s}
+  .reward-grid.enter .card:nth-child(3){animation-delay:.16s}
+
+  .result{border-radius:26px; padding:24px 12px 26px; position:relative}
+  .result.won{background:radial-gradient(closest-side at 50% 150px,rgba(255,183,3,.5),transparent)}
+  .result.lost{background:radial-gradient(closest-side at 50% 150px,rgba(224,82,96,.42),transparent)}
+  .result-icon{width:150px; margin:0 auto 4px}
+  .result-icon svg{width:100%; height:auto; display:block}
+  .result.won .result-icon svg{transform:rotate(180deg); filter:grayscale(.7)}
+  .stamp{display:inline-block; border:6px double var(--red); color:var(--red); border-radius:12px; padding:2px 26px 6px;
+    transform:rotate(-7deg); font-size:clamp(2.6rem,13vw,4rem)!important; margin:14px 0 22px!important}
+  .result.enter .stamp,.result.enter .rank{animation:fxStamp .34s .1s cubic-bezier(.5,0,.8,.5) backwards}
+  .result.enter .rank{animation-delay:.42s}
+  @keyframes fxStamp{from{transform:scale(3.4) rotate(-14deg); opacity:0}}
+  .result.enter .cell{animation:fxRise .3s ease-out backwards}
+  .result.enter .cell:nth-child(1){animation-delay:.5s} .result.enter .cell:nth-child(2){animation-delay:.56s}
+  .result.enter .cell:nth-child(3){animation-delay:.62s} .result.enter .cell:nth-child(4){animation-delay:.68s}
+  .result.enter .cell:nth-child(5){animation-delay:.74s} .result.enter .cell:nth-child(6){animation-delay:.8s}
+  @keyframes fxRise{from{transform:translateY(18px); opacity:0}}
+
+  /* ---------- スマホ: 敵と手札が同じ画面に入るように詰める ---------- */
+  @media (max-width:560px){
+    .wrap{padding-top:10px}
+    .statusbar{gap:6px 14px; padding:8px 12px; margin-bottom:10px}
+    .statusbar .spacer{flex-basis:100%; height:0}
+    .stat .label{font-size:.68rem}
+    .progress{gap:3px; flex-wrap:nowrap; margin-right:auto}
+    .pip{width:23px; height:23px; font-size:.75rem; border-width:2px}
+    .statusbar .icon-btn{padding:4px 9px; font-size:.8rem}
+    .statusbar .progress ~ .icon-btn{margin-left:-6px}
+    .stage{flex-direction:row; text-align:left; padding:12px; gap:10px}
+    .enemy-art{width:118px}
+    .enemy-info h2{font-size:1.25rem; margin:0 0 2px}
+    .enemy-info .line{font-size:.78rem; margin:0 0 6px}
+    .enemy-info .stage-label{font-size:.72rem}
+    .hpbar{height:16px}
+    .hptext{font-size:.88rem; margin-top:3px}
+    .intent{margin-top:6px; padding:5px 8px; font-size:.82rem; gap:6px}
+    .intent .tag{padding:2px 6px; font-size:.7rem; flex:0 0 auto}
+    .subs-panel{margin-top:10px; padding:10px 12px}
+    .subs-empty{font-size:.82rem; line-height:1.55; margin:4px 0 0}
+    .subs-list{gap:7px; margin-top:8px}
+    .hand-head{margin:12px 2px 8px}
+    .sub-chip{width:100%; padding:4px 5px 4px 8px; gap:8px}
+    .sub-chip .mono{width:30px; height:30px; font-size:.95rem}
+    .sub-chip .meta{flex:1; min-width:0}
+    .sub-chip .meta br{display:none}
+    .sub-chip .name{font-size:.88rem; margin-right:6px}
+    .sub-chip .desc{font-size:.76rem; margin-right:6px}
+    .sub-chip .fee{font-size:.8rem}
+    .cancel-btn{padding:4px 10px; font-size:.78rem}
+    .actionbar{display:grid; grid-template-columns:auto 1fr; gap:3px 10px; padding:8px 10px 8px 14px; margin-top:12px}
+    .turn-label,.energy{font-size:.8rem; white-space:nowrap}
+    .energy{gap:5px}
+    .orbs{gap:3px}
+    .orb{width:18px; height:18px}
+    .end-btn{grid-area:1/2/3/3; justify-self:end; padding:12px 30px; font-size:1.05rem; white-space:nowrap}
+  }
+
+  @media (max-width:380px){
+    .statusbar{gap:6px 8px; padding:8px 9px}
+    .pip{width:20px; height:20px; font-size:.68rem}
+    .progress{gap:2px}
+    .statusbar .icon-btn{padding:4px 6px; font-size:.74rem}
+    .statusbar .progress ~ .icon-btn{margin-left:-3px}
+    .end-btn{padding:12px 14px; font-size:.98rem}
+    .actionbar{gap:3px 6px; padding-left:10px}
+    .orb{width:15px; height:15px}
+  }
+
   @media (prefers-reduced-motion: reduce){
     .enemy-art svg{animation:none}
     .card,.start-btn,.end-btn{transition:none}
-    .float-num{animation-duration:.01s}
+    #app *,#app *::before,#app *::after{animation:none!important}
   }
 </style>
 </head>
 <body>
 <main class="wrap" id="app"></main>
+<div id="fx" aria-hidden="true"></div>
 
 <script>
 "use strict";
@@ -404,10 +533,11 @@ function sfx(kind){
     if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state === "suspended") audioCtx.resume();
     var notes = {play:[520], hit:[190], hurt:[140], coin:[880,1320], contract:[660,880],
-      win:[523,659,784,1046], lose:[392,330,262], click:[700]}[kind] || [520];
+      win:[523,659,784,1046], lose:[392,330,262], click:[700],
+      guard:[420,560], boss:[110,98,82,73]}[kind] || [520];
     notes.forEach(function(freq,i){
       var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = (kind==="hit"||kind==="hurt") ? "sawtooth" : "sine";
+      o.type = (kind==="hit"||kind==="hurt"||kind==="boss") ? "sawtooth" : "sine";
       o.frequency.value = freq;
       var t = audioCtx.currentTime + i*0.09;
       g.gain.setValueAtTime(0.12, t);
@@ -427,7 +557,7 @@ function newGame(){
     balance:15000, block:0, energy:3, maxEnergy:3,
     deck:[], drawPile:[], hand:[], discard:[], active:[],
     stage:0, turn:1, enemy:null, enemyHp:0, enemyBlock:0, intentIdx:0,
-    nextFeeHalf:false, drawPenalty:0, log:[], floats:[],
+    nextFeeHalf:false, drawPenalty:0, log:[], fxQueue:[],
     rewardChoices:[], lastIncome:0, cleared:0, cause:"",
     stats:{contracts:0, totalFees:0, damage:0, cardsPlayed:0, maxActive:0, totalTurns:0}
   };
@@ -435,15 +565,6 @@ function newGame(){
 newGame();
 
 function addLog(html, cls){ G.log.unshift({html:html, cls:cls||""}); if(G.log.length>40) G.log.pop(); }
-var floatSeq = 1;
-function addFloat(target, text, cls){
-  var id = floatSeq++;
-  G.floats.push({id:id, target:target, text:text, cls:cls, left:30+Math.random()*34});
-  setTimeout(function(){
-    var el = document.querySelector('[data-fid="' + id + '"]');
-    if(el) el.remove();
-  }, 1250);
-}
 function deckFeeTotal(){
   var sum=0;
   G.deck.forEach(function(c){ var d=DEFS[c.defId]; if(d.type==="sub") sum+=d.fee; });
@@ -465,6 +586,328 @@ function recSummary(rec){
   if(rec.draw) parts.push("1枚ドロー");
   return parts.join(" / ");
 }
+
+/* ================= 演出 =================
+   見た目だけを担当する。ゲームの数値(G)は読むだけで書き換えない。
+   ロジック側は fx(種類, データ) で予約し、render() の直後にまとめて再生する。
+   #fx レイヤーは #app の外にあるので、再描画されても演出が途中で消えない。 */
+function fx(type, data){ G.fxQueue.push({type:type, d:data||{}}); }
+
+var FX = (function(){
+  var layer = document.getElementById("fx");
+  var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var shown = {balance:null, hp:null, ghost:null}, hpHold = 0, ticking = false, lastT = 0;
+  var seen = {}, screenKey = "", epoch = 0, handHeight = 0;
+
+  function calm(){ return mq.matches; }
+  function $(s){ return document.querySelector(s); }
+  function rnd(a,b){ return a + Math.random()*(b-a); }
+  /* 画面が切り替わったら、予約済みの演出は捨てる */
+  function later(ms, fn){ var e = epoch; setTimeout(function(){ if(e === epoch) fn(); }, ms); }
+
+  function add(cls, html){
+    var n = document.createElement("div");
+    n.className = cls;
+    if(html != null) n.innerHTML = html;
+    layer.appendChild(n);
+    return n;
+  }
+  function anim(n, frames, opt){
+    if(!n || !n.animate) return null;
+    return n.animate(frames, opt);
+  }
+  function animOut(n, frames, opt){
+    opt.fill = "both";
+    anim(n, frames, opt);
+    setTimeout(function(){ n.remove(); }, (opt.duration||0) + (opt.delay||0) + 30);
+  }
+  /* 要素の中心。画面外なら見える範囲の端に寄せる */
+  function pos(sel){
+    var el = $(sel);
+    if(!el) return null;
+    var r = el.getBoundingClientRect(), sb = $(".statusbar"), ab = $(".actionbar");
+    var top = (sb && !sb.contains(el) ? sb.getBoundingClientRect().bottom : 0) + 34;
+    var bot = (ab ? Math.min(ab.getBoundingClientRect().top, innerHeight) : innerHeight) - 34;
+    var y = r.top + r.height/2;
+    return {x:Math.max(50, Math.min(innerWidth-50, r.left + r.width/2)), y:Math.max(top, Math.min(bot, y)),
+      bottom:r.bottom, off: y < top - 20 || y > bot + 20};
+  }
+
+  function num(p, text, cls, dx, dy){
+    if(!p) return;
+    var n = add("fx-num " + cls);
+    n.textContent = text;
+    var w = n.offsetWidth*.65 + 4, pill = cls.indexOf("pill") >= 0;
+    n.style.left = Math.max(w, Math.min(innerWidth - w, p.x + (dx||0))) + "px";
+    n.style.top = (p.y + (dy||0)) + "px";
+    var c = "translate(-50%,-50%) ";
+    if(calm()) animOut(n, [{opacity:1, transform:c},{opacity:1, transform:c, offset:.8},{opacity:0, transform:c}], {duration:1000});
+    else animOut(n, [
+      {opacity:0, transform:c+"scale(.3)"},
+      {opacity:1, transform:c+"scale(1.3)", offset:.13},
+      {opacity:1, transform:c+"scale(1)", offset:.24},
+      {opacity:1, transform:c+"translateY("+(pill ? 0 : -12)+"px)", offset:.72},
+      {opacity:0, transform:c+"translateY("+(pill ? 14 : -40)+"px)"}], {duration:950, easing:"ease-out"});
+  }
+  function burst(p, colors, count, reach, size){
+    if(!p || calm() || layer.childElementCount > 90) return;
+    for(var i=0;i<count;i++){
+      var n = add("fx-dot"), a = rnd(0, Math.PI*2), d = rnd(reach*.4, reach), s = rnd(size*.5, size);
+      n.style.cssText = "left:"+p.x+"px;top:"+p.y+"px;width:"+s+"px;height:"+s+"px;background:"+colors[i%colors.length];
+      animOut(n, [{transform:"translate(-50%,-50%)", opacity:1},
+        {transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+20)+"px) scale(.2)", opacity:0}],
+        {duration:rnd(360,620), easing:"cubic-bezier(.1,.7,.4,1)"});
+    }
+  }
+  function ring(p, color, scale){
+    if(!p || calm()) return;
+    var n = add("fx-ring");
+    n.style.cssText = "left:"+p.x+"px;top:"+p.y+"px;--c:"+color;
+    animOut(n, [{transform:"translate(-50%,-50%) scale(.2)", opacity:1},{transform:"translate(-50%,-50%) scale("+scale+")", opacity:0}],
+      {duration:420, easing:"ease-out"});
+  }
+  function slash(p){
+    if(!p || calm()) return;
+    var n = add("fx-slash"), t = "translate(-50%,-50%) rotate("+rnd(-50,-25)+"deg) ";
+    n.style.left = p.x+"px"; n.style.top = p.y+"px";
+    animOut(n, [{transform:t+"scaleX(0)", opacity:1},{transform:t+"scaleX(1.1)", opacity:1, offset:.45},{transform:t+"scale(1.2,0)", opacity:0}], {duration:260});
+  }
+  function coins(from, to, count){
+    if(!from || !to || calm()) return;
+    for(var i=0;i<count;i++){
+      var n = add("fx-coin", "¥");
+      n.style.left = from.x+"px"; n.style.top = from.y+"px";
+      var dx = to.x-from.x, dy = to.y-from.y;
+      animOut(n, [{transform:"translate(-50%,-50%) scale(.5)", opacity:0},
+        {transform:"translate("+(dx*.4+rnd(-50,50))+"px,"+(dy*.4+rnd(-30,30))+"px)", opacity:1, offset:.4},
+        {transform:"translate("+(dx-12)+"px,"+(dy-12)+"px) scale(.6)", opacity:0}],
+        {duration:420, delay:i*35, easing:"ease-in"});
+    }
+  }
+  function vignette(color, strength){
+    if(calm()) return;
+    var n = add("fx-vig");
+    n.style.background = "radial-gradient(ellipse at center,transparent 35%,"+color+")";
+    animOut(n, [{opacity:0},{opacity:strength, offset:.2},{opacity:0}], {duration:420});
+  }
+  function shake(sel, px, ms){
+    if(calm()) return;
+    anim($(sel), [0,-1,.9,-.7,.5,-.3,0].map(function(k){ return {transform:"translateX("+k*px+"px)"}; }), {duration:ms||340});
+  }
+  function pulse(sel, color){
+    var el = $(sel);
+    if(!el) return;
+    anim(el, calm() ? [{boxShadow:"0 0 0 4px "+color},{boxShadow:"0 0 0 0 "+color}]
+      : [{transform:"scale(1)", boxShadow:"0 0 0 0 "+color},{transform:"scale(1.09)", boxShadow:"0 0 0 6px "+color, offset:.35},{transform:"scale(1)", boxShadow:"0 0 0 0 "+color}],
+      {duration:360});
+  }
+  function banner(html, cls, ms){
+    layer.querySelectorAll(".fx-banner").forEach(function(o){ o.remove(); });
+    var n = add("fx-banner " + (cls||""), html), c = "translateY(-50%) ";
+    animOut(n, calm() ? [{transform:c, opacity:1},{transform:c, opacity:1, offset:.85},{transform:c, opacity:0}]
+      : [{transform:c+"scaleY(0)", opacity:0},{transform:c+"scaleY(1)", opacity:1, offset:.14},{transform:c+"scaleY(1)", opacity:1, offset:.82},{transform:c+"scaleY(0)", opacity:0}],
+      {duration:ms, easing:"ease-out"});
+  }
+  /* スクロールで敵が見えない時だけ、敵HPを上に小さく出す */
+  function peek(){
+    var p = pos("#enemy-art"), sb = $(".statusbar"), old = $(".fx-peek");
+    if(!p || !p.off || !sb || G.screen !== "battle") return;
+    if(old) old.remove();
+    var n = add("fx-peek", '<div class="r"><span>'+G.enemy.name+'</span><span>HP '+Math.max(0,G.enemyHp)+' / '+G.enemy.hp+'</span></div>'
+      + '<div class="hpbar"><div class="ghost"></div><div class="fill"></div></div>');
+    n.style.top = (sb.getBoundingClientRect().bottom + 6) + "px";
+    paintHp();
+    animOut(n, [{opacity:0},{opacity:1, offset:.08},{opacity:1, offset:.85},{opacity:0}], {duration:1300});
+  }
+
+  /* ---- 残高とHPバーを滑らかに動かす ---- */
+  function paintHp(){
+    if(!G.enemy || shown.hp === null) return;
+    document.querySelectorAll(".hpbar .fill").forEach(function(e){ e.style.width = Math.max(0, shown.hp/G.enemy.hp*100)+"%"; });
+    document.querySelectorAll(".hpbar .ghost").forEach(function(e){ e.style.width = Math.max(0, shown.ghost/G.enemy.hp*100)+"%"; });
+  }
+  function paint(){
+    var b = document.getElementById("balance-value");
+    if(b) b.textContent = yen(Math.max(0, shown.balance));
+    paintHp();
+  }
+  function approach(cur, goal, k, eps){ var v = cur + (goal-cur)*k; return Math.abs(goal-v) < eps ? goal : v; }
+  function tick(t){
+    var dt = Math.min(60, Math.max(1, t - lastT)); lastT = t;
+    shown.balance = approach(shown.balance, G.balance, 1-Math.exp(-dt/90), 8);
+    if(t >= hpHold) shown.hp = approach(shown.hp, G.enemyHp, 1-Math.exp(-dt/55), .2);
+    if(t >= hpHold + 260 || shown.ghost < shown.hp) shown.ghost = approach(shown.ghost, shown.hp, 1-Math.exp(-dt/130), .2);
+    paint();
+    if(shown.balance !== G.balance || shown.hp !== G.enemyHp || shown.ghost !== shown.hp) requestAnimationFrame(tick);
+    else ticking = false;
+  }
+  function follow(){
+    if(shown.balance === null || calm() || document.hidden){ shown.balance = G.balance; shown.hp = shown.ghost = G.enemyHp; }
+    paint();
+    if(!ticking && (shown.balance !== G.balance || shown.hp !== G.enemyHp)){
+      ticking = true; lastT = performance.now(); requestAnimationFrame(tick);
+    }
+  }
+
+  /* ---- 予約された演出の再生 ---- */
+  var E = "#enemy-art", B = "#balance-value", P = "#block-value";
+  function under(sel, dx){ var p = pos(sel); return p && {x:p.x+(dx||0), y:p.bottom+27}; }
+  var play = {
+    hit:function(d, i){
+      var p = pos(E), big = d.n >= 14;
+      if(d.n > 0){
+        slash(p); burst(p, ["#ff5a76","#ffb703","#fff"], big ? 14 : 8, big ? 120 : 80, 13);
+        if(big) ring(p, "#ff5a76", 1.7);
+        num(p, "-"+d.n, big ? "dmg big" : "dmg", (i%3-1)*34, -6-(i%2)*24);
+        shake(E, big ? 16 : 10, 320);
+      }
+      if(d.absorbed){ ring(p, "#0ea5c6", 1.4); num(p, "バリア -"+d.absorbed, "pill block", 0, 38); }
+      peek();
+    },
+    enrage:function(){ later(260, function(){ banner('<div class="m">怒り状態！</div><div class="s">敵の攻撃 +¥200</div>', "defeat", 850); vignette("rgba(196,33,63,.8)", .8); }); },
+    block:function(d){ num(under(P), "ポイント+"+d.n, "pill block"); pulse(P, "#0ea5c6"); },
+    heal:function(d){ num(under(B, 14), "+"+yen(d.n), "pill heal"); pulse(B, "#1fae6b"); burst(under(B), ["#1fae6b","#8ff0be"], 6, 46, 10); },
+    pay:function(d){ num(under(B, 14), "-"+yen(d.n), "pill hurt"); shake(".statusbar", 5); },
+    half:function(){ num(pos(".subs-panel"), "次回の請求 半額！", "pill free"); },
+    miss:function(){ num(pos(E), "効果なし…", "pill fee"); },
+    contract:function(d){
+      var s = '[data-chip="'+d.uid+'"]';
+      num(pos(s), "契約成立！", "pill free", 0, -8); ring(pos(s), "#7c5cff", 1.5); burst(pos(s), ["#7c5cff","#ffb703"], 8, 80, 11);
+    },
+    recur:function(d){ pulse('[data-chip="'+d.uid+'"]', "#7c5cff"); },
+    attack:function(d){
+      if(!calm()) anim($(E), [{transform:"none"},{transform:"translateY(-10px) scale(.94)", offset:.3},{transform:"translateY(26px) scale(1.28)", offset:.55},{transform:"none"}], {duration:420});
+      peek();
+      later(calm() ? 0 : 190, function(){
+        if(d.absorbed){ ring(pos(P), "#0ea5c6", 1.5); num(under(P, 24), (d.dealt ? "ガード " : "完全ガード！ ")+yen(d.absorbed), "pill block", 0, d.dealt ? 46 : 0); }
+        if(d.dealt){
+          var heavy = d.dealt >= 1400;
+          vignette("rgba(224,30,60,.85)", heavy ? 1 : .7);
+          shake(".statusbar", heavy ? 12 : 7); shake(".stage", heavy ? 14 : 8);
+          num(under(B, 14), "-"+yen(d.dealt), "pill hurt"); burst(pos(B), ["#ff5a76","#e05260"], heavy ? 14 : 8, 80, 11);
+        }else vignette("rgba(14,165,198,.7)", .6);
+      });
+    },
+    enemyHeal:function(d){ num(pos(E), "HP+"+d.n, "heal", 0, -20); burst(pos(E), ["#1fae6b","#8ff0be"], 8, 80, 12); },
+    charge:function(){ num(pos(E), "力をためた！", "pill fee"); ring(pos(E), "#ff8c00", 1.7); later(160, function(){ ring(pos(E), "#ff8c00", 1.3); }); },
+    guard:function(d){ num(pos(E), "バリア+"+d.n, "pill block"); ring(pos(E), "#0ea5c6", 1.5); },
+    sleepy:function(){ num(pos(E), "眠気… 次の手札-1", "pill fee"); vignette("rgba(60,50,140,.85)", .8); },
+    hike:function(){
+      banner('<div class="m">値上げ！</div><div class="s">契約中の月額が各+100円</div>', "defeat", 700);
+      G.active.forEach(function(s,i){ later(Math.min(i*50,300), function(){ pulse('[data-chip="'+s.uid+'"]', "#ff5a76"); }); });
+    },
+    bill:function(d){
+      var free = d.charged === 0, n = add("fx-bill" + (free ? " free" : ""),
+        '<div class="t">月額請求（契約'+d.items.length+'件）</div><div class="a">'+(free ? "¥0" : "-"+yen(d.charged))+'</div>'
+        + (free ? '<div class="h">無料期間中</div>' : d.half ? '<div class="h">半額クーポン適用！</div>' : ''));
+      var c = "translate(-50%,-50%) ";
+      animOut(n, calm() ? [{transform:c, opacity:1},{transform:c, opacity:1, offset:.85},{transform:c, opacity:0}]
+        : [{transform:c+"translateY(-90px) rotate(5deg)", opacity:0},{transform:c+"rotate(-2deg)", opacity:1, offset:.2},
+           {transform:c+"rotate(-2deg)", opacity:1, offset:.75},{transform:c+"translateY(50px) rotate(-4deg)", opacity:0}], {duration:860, easing:"ease-out"});
+      d.items.forEach(function(s){ pulse('[data-chip="'+s.uid+'"]', s.fee ? "#ff5a76" : "#1fae6b"); });
+      if(!free){
+        num(under(B, 14), "-"+yen(d.charged), "pill fee"); shake(".statusbar", 5);
+        coins(pos(B), {x:innerWidth/2, y:innerHeight*.44}, Math.min(10, 3+Math.floor(d.charged/300)));
+      }
+    },
+    defeat:function(d){
+      later(calm() ? 0 : 200, function(){
+        var p = pos(E), c = [G.enemy.color,"#ffb703","#fff","#ff5a76"];
+        burst(p, c, d.boss ? 34 : 22, d.boss ? 230 : 160, 20); ring(p, "#ffb703", d.boss ? 3.4 : 2.2);
+        if(d.boss) later(180, function(){ burst(pos(E), c, 24, 260, 20); ring(pos(E), "#ff5a76", 4); });
+        shake(".stage", d.boss ? 16 : 9);
+        banner('<div class="m">'+(d.boss ? "大魔王 撃破！" : "撃破！")+'</div>', "defeat", 620);
+      });
+    },
+    boss:function(d){
+      banner('<div class="tape"></div><div class="in"><div class="s">最終ボス</div><div class="m">'+d.name+'</div></div><div class="tape"></div>', "boss", 1250);
+      later(calm() ? 0 : 780, function(){ shake(".stage", 15, 420); ring(pos(E), "#9333ea", 3); burst(pos(E), ["#9333ea","#ffb703"], 16, 150, 16); });
+    },
+    income:function(d){ later(120, function(){ var p = pos(".income"); if(p){ coins({x:p.x, y:p.y+70}, pos(B), 8); num(under(B, 20), "+"+yen(d.n), "pill heal"); } }); }
+  };
+
+  function confetti(won){
+    if(calm()) return;
+    for(var i=0;i<(won ? 44 : 14);i++){
+      var n = add(won ? "" : "fx-coin", won ? null : "¥"), s = rnd(7,13);
+      n.style.left = rnd(0,100)+"%"; n.style.top = "-30px";
+      if(won){ n.style.width = s+"px"; n.style.height = s*1.6+"px"; n.style.background = ["#7c5cff","#ff5a76","#ffb703","#1fae6b","#0ea5c6"][i%5]; }
+      animOut(n, [{transform:"none", opacity:1},{transform:"translate("+rnd(-60,60)+"px,"+(innerHeight+50)+"px) rotate("+rnd(300,1000)+"deg)", opacity:.9}],
+        {duration:rnd(1400,2600), delay:rnd(0,won ? 900 : 300), easing:won ? "linear" : "ease-in"});
+    }
+  }
+  function countScore(){
+    var el = $("[data-score]");
+    if(!el || calm()) return;
+    var goal = Number(el.getAttribute("data-score")), t0 = performance.now();
+    (function step(t){
+      var k = Math.min(1, Math.max(0, (t-t0)/800));
+      el.textContent = Math.round(goal*(1-Math.pow(1-k,3))).toLocaleString("ja-JP");
+      if(k < 1 && el.isConnected) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  function clear(){ epoch++; layer.innerHTML = ""; }
+
+  return {
+    /* 画面が変わって最初の描画だけ true（登場アニメ用） */
+    entering:function(){ return screenKey !== G.screen + G.stage; },
+    /* その手札・契約を初めて表示する時だけ true */
+    fresh:function(key){ return !seen[key]; },
+    handHeight:function(){ return handHeight; },
+    bobDelay:function(){ return -(Math.round(performance.now()) % 2600) + "ms"; },
+    beforeRender:function(){
+      var h = $(".hand");
+      if(h && h.children.length) handHeight = h.offsetHeight;
+    },
+    afterRender:function(){
+      var first = screenKey !== G.screen + G.stage, q = G.fxQueue;
+      G.fxQueue = [];
+      if(first){
+        clear();
+        screenKey = G.screen + G.stage;
+        if(G.screen === "battle"){ shown.hp = shown.ghost = G.enemyHp; hpHold = 0; }
+        if(G.screen === "victory" || G.screen === "gameover"){ confetti(G.screen === "victory"); countScore(); }
+        if(G.screen === "gameover"){ vignette("rgba(150,10,35,.9)", 1); later(420, function(){ shake(".result", 9); }); }
+      }
+      seen = {};
+      if(G.screen === "battle"){
+        G.hand.forEach(function(c){ seen["h"+c.uid] = 1; });
+        G.active.forEach(function(s){ seen["s"+s.uid] = 1; });
+      }
+      var base = !calm() && q.some(function(e){ return e.type === "card"; }) ? 170 : 0;
+      q = q.filter(function(e){ return e.type !== "card"; });
+      if(base && q.some(function(e){ return e.type === "hit"; })) hpHold = performance.now() + base;
+      follow();
+      /* たくさん重なっても全体で0.6秒以内に収める */
+      var step = Math.min(90, 600/Math.max(1,q.length)), hits = 0;
+      q.forEach(function(e, i){
+        var k = e.type === "hit" ? hits++ : 0;
+        /* 撃破は最後の一撃と同時に見せる（結果への切り替えを待たせない） */
+        later(e.type === "defeat" ? 0 : base + i*step, function(){ play[e.type](e.d, k); });
+      });
+    },
+    /* 使ったカードを手札から効果の対象へ飛ばす。再描画の前に呼ぶ */
+    throwCard:function(uid, d){
+      fx("card");
+      var el = $('.hand [data-uid="'+uid+'"]');
+      if(!el || calm()) return;
+      var r = el.getBoundingClientRect(), n = el.cloneNode(true);
+      var to = pos(d.type === "sub" ? ".subs-panel" : d.dmg || d.special === "synergyDmg" ? E : d.heal ? B : P);
+      if(!to) return;
+      n.removeAttribute("data-action"); n.removeAttribute("data-uid"); n.setAttribute("tabindex","-1");
+      n.className = n.className.replace(" deal","") + " fx-card";
+      n.style.cssText = "left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;transition:none";
+      layer.appendChild(n);
+      var dx = to.x-(r.left+r.width/2), dy = to.y-(r.top+r.height/2);
+      animOut(n, [{transform:"none", opacity:1},{transform:"translate("+dx*.12+"px,"+(dy*.12-14)+"px) scale(1.12)", opacity:1, offset:.3},
+        {transform:"translate("+dx+"px,"+dy+"px) scale(.25) rotate(14deg)", opacity:.2}], {duration:250, easing:"ease-in"});
+    },
+    /* 画面をさわったら大きな帯はすぐ片付ける */
+    skip:function(){ layer.querySelectorAll(".fx-banner").forEach(function(n){ n.remove(); }); }
+  };
+})();
+document.addEventListener("pointerdown", function(){ FX.skip(); });
 
 /* ================= 敵アート (SVG) ================= */
 function enemySVG(art, color){
@@ -542,7 +985,7 @@ function cardHTML(card, action){
     + '<span class="foot ' + footCls + '">' + foot + '</span>';
   if(action === "hand"){
     var playable = !G.animating && G.energy >= d.cost && !(d.selfCost && G.balance <= d.selfCost);
-    return '<button type="button" class="card ' + d.type + ' ' + d.rarity + '" data-action="play-card" data-uid="' + card.uid + '"'
+    return '<button type="button" class="card ' + d.type + ' ' + d.rarity + (FX.fresh("h"+card.uid) ? " deal" : "") + '" data-action="play-card" data-uid="' + card.uid + '"'
       + (playable ? "" : " disabled") + ' aria-label="' + d.name + '">' + inner + '</button>';
   }
   if(action === "reward"){
@@ -561,7 +1004,7 @@ function statusBarHTML(){
   return '<div class="statusbar">'
     + '<div class="stat balance' + (G.balance <= 3000 ? " low" : "") + '"><span class="label">残高（HP）</span>'
     + '<span class="value" id="balance-value">' + yen(G.balance) + '</span></div>'
-    + '<div class="stat point"><span class="label">ポイント（防御）</span><span class="value">' + G.block.toLocaleString("ja-JP") + '</span></div>'
+    + '<div class="stat point"><span class="label">ポイント（防御）</span><span class="value" id="block-value">' + G.block.toLocaleString("ja-JP") + '</span></div>'
     + '<div class="stat fee"><span class="label">契約中の月額合計</span><span class="value">' + yen(activeFeeTotal()) + '</span></div>'
     + '<div class="spacer"></div>'
     + '<div class="progress" aria-label="ステージ進行">' + pips + '</div>'
@@ -585,12 +1028,6 @@ function intentInfo(){
   return {label:"様子を見ている", calm:true, it:it, enrage:enrage};
 }
 
-function floatsHTML(target){
-  return G.floats.filter(function(f){ return f.target===target; }).map(function(f){
-    return '<span class="float-num ' + f.cls + '" data-fid="' + f.id + '" style="left:' + f.left + '%; top:34%">' + f.text + '</span>';
-  }).join("");
-}
-
 function battleHTML(){
   var e = G.enemy, info = intentInfo();
   var hpPct = Math.max(0, Math.round(G.enemyHp / e.hp * 100));
@@ -600,7 +1037,7 @@ function battleHTML(){
       ? '<span class="fee free">無料期間中（あと' + (d.trial - sub.paid) + '回）</span>'
       : '<span class="fee">月額 ' + yen(fee) + '</span>';
     var canCancel = sub.paid >= 1 && !G.animating;
-    return '<div class="sub-chip"><span class="mono">' + d.icon + '</span>'
+    return '<div class="sub-chip' + (FX.fresh("s"+sub.uid) ? ' join' : '') + '" data-chip="' + sub.uid + '"><span class="mono">' + d.icon + '</span>'
       + '<span class="meta"><span class="name">' + d.name + '</span><br>'
       + '<span class="desc">' + recSummary(d.rec) + '</span><br>' + feeText + '</span>'
       + '<button type="button" class="cancel-btn" data-action="cancel-sub" data-uid="' + sub.uid + '"'
@@ -609,16 +1046,19 @@ function battleHTML(){
   }).join("") : '<p class="subs-empty">まだ契約していません。手札の<b>契約カード</b>を使うと、毎ターン効果が発動します。ただしターン開始に月額が請求されます。</p>';
 
   var orbs = "";
+  var prev = G.intentIdx > 0 && e.pattern[(G.intentIdx-1) % e.pattern.length].type;
+  var artCls = "enemy-art" + (G.enemyHp <= 0 ? " dead" : (FX.entering() ? " enter" + (e.boss ? " boss" : "") : "")
+    + (e.boss && G.enemyHp <= e.hp/2 ? " rage" : "") + (prev === "charge" ? " charged" : "") + (G.enemyBlock > 0 ? " guarded" : ""));
   for(var i=0;i<G.maxEnergy;i++) orbs += '<span class="orb' + (i < G.energy ? " on" : "") + '"></span>';
 
   return statusBarHTML()
     + '<div class="battle-grid"><div>'
     +   '<section class="stage" style="--ecolor:' + e.color + '">'
-    +     '<div class="enemy-art" id="enemy-art">' + enemySVG(e.art, e.color) + floatsHTML("enemy") + '</div>'
+    +     '<div class="' + artCls + '" id="enemy-art">' + enemySVG(e.art, e.color).replace("<svg ", '<svg style="animation-delay:' + FX.bobDelay() + '" ') + '</div>'
     +     '<div class="enemy-info">'
     +       '<div class="stage-label">ステージ ' + (G.stage+1) + ' / ' + ENEMIES.length + (e.boss ? " ・ ボス" : "") + '</div>'
     +       '<h2>' + e.name + '</h2><p class="line">' + e.line + '</p>'
-    +       '<div class="hpbar"><div class="fill" style="width:' + hpPct + '%"></div></div>'
+    +       '<div class="hpbar"><div class="ghost"></div><div class="fill" style="width:' + hpPct + '%"></div></div>'
     +       '<div class="hptext">HP ' + Math.max(0,G.enemyHp) + ' / ' + e.hp
     +         (G.enemyBlock > 0 ? '<span class="shield">バリア ' + G.enemyBlock + '</span>' : '')
     +         (e.boss && G.enemyHp <= e.hp/2 ? '<span style="color:var(--coral); margin-left:10px">怒り状態：攻撃+¥200</span>' : '')
@@ -630,7 +1070,8 @@ function battleHTML(){
     +     (G.active.length ? '<div class="subs-list">' + subs + '</div>' : subs)
     +   '</section>'
     +   '<div class="hand-head"><h3>手札</h3><span class="piles">山札 ' + G.drawPile.length + '枚 ・ 捨て札 ' + G.discard.length + '枚</span></div>'
-    +   '<div class="hand">' + G.hand.map(function(c){ return cardHTML(c,"hand"); }).join("") + '</div>'
+    +   '<div class="hand"' + (G.hand.length ? "" : ' style="min-height:' + FX.handHeight() + 'px"') + '>'
+    +     G.hand.map(function(c,i){ return cardHTML(c,"hand").replace("<button ", '<button style="animation-delay:' + i*35 + 'ms" '); }).join("") + '</div>'
     +   '<details class="help"><summary>遊び方・ルール</summary><ul>'
     +     '<li>カード左上の数字は<b>エネルギー</b>消費。毎ターン3回復します。使わなかった手札はターン終了に捨てます。</li>'
     +     '<li><b>契約カード</b>を使うと契約開始。契約した瞬間と、毎ターン開始に効果が発動します。</li>'
@@ -675,7 +1116,7 @@ function rewardHTML(){
     + '<p class="sub">新しいサブスクと契約して、デッキを強化しよう。<br>'
     + '現在のデッキ内サブスク月額合計（全部契約した場合）：<b>' + yen(deckFeeTotal()) + '</b></p>'
     + '<div><span class="income">収入 +' + yen(G.lastIncome) + '（残高 ' + yen(G.balance) + '）</span></div>'
-    + '<div class="reward-grid">'
+    + '<div class="reward-grid' + (FX.entering() ? " enter" : "") + '">'
     +   G.rewardChoices.map(function(id){ return cardHTML({uid:0, defId:id}, "reward"); }).join("")
     + '</div>'
     + '<button type="button" class="skip-btn" data-action="reward-skip">契約を見送る（残高+800円）</button>'
@@ -694,13 +1135,14 @@ function resultHTML(won){
     + "\nランク " + sr.rank + " ／ スコア " + sr.score.toLocaleString("ja-JP")
     + "\n残高 " + yen(Math.max(0,G.balance)) + " ／ 契約したサブスク " + G.stats.contracts + "件"
     + "\n支払った月額の合計 " + yen(G.stats.totalFees);
-  return '<section class="center-screen">'
-    + '<h2>' + (won ? "全契約、制覇！" : "破産…") + '</h2>'
+  return '<section class="center-screen result ' + (won ? "won" : "lost") + (FX.entering() ? " enter" : "") + '">'
+    + (won ? '<div class="result-icon" aria-hidden="true">' + enemySVG("demon", ENEMIES[5].color) + '</div><h2>全契約、制覇！</h2>'
+           : '<h2 class="stamp">破産</h2>')
     + '<p class="sub">' + (won
         ? "値上げ大魔王を退け、サブスク生活を守り抜いた。集めた契約は、あなたの味方だ。"
         : esc(G.cause) + " 集めすぎは禁物。次は解約のタイミングも見極めよう。") + '</p>'
     + '<div class="rank ' + sr.rank + '">' + sr.rank + '</div>'
-    + '<div class="score">スコア ' + sr.score.toLocaleString("ja-JP") + '</div>'
+    + '<div class="score">スコア <span data-score="' + sr.score + '">' + sr.score.toLocaleString("ja-JP") + '</span></div>'
     + '<div class="stats-grid">'
     +   '<div class="cell"><div class="v">' + yen(Math.max(0,G.balance)) + '</div><div class="k">最終残高</div></div>'
     +   '<div class="cell"><div class="v">' + G.cleared + ' / ' + ENEMIES.length + '</div><div class="k">倒した敵</div></div>'
@@ -749,8 +1191,9 @@ function render(){
   else if(G.screen === "reward") html = rewardHTML();
   else if(G.screen === "victory") html = resultHTML(true);
   else if(G.screen === "gameover") html = resultHTML(false);
+  FX.beforeRender();
   document.getElementById("app").innerHTML = html + deckModalHTML();
-  G.floats = [];
+  FX.afterRender();
 }
 
 /* ================= 戦闘ロジック ================= */
@@ -771,21 +1214,23 @@ function damageEnemy(n, sourceName){
   var absorbed = Math.min(G.enemyBlock, n);
   G.enemyBlock -= absorbed;
   var dealt = n - absorbed;
+  var half = G.enemy.hp/2, wasCalm = G.enemyHp > half;
   G.enemyHp -= dealt;
   G.stats.damage += dealt;
-  addFloat("enemy", "-" + dealt + (absorbed ? "（バリア" + absorbed + "）" : ""), "dmg");
+  fx("hit", {n:dealt, absorbed:absorbed});
+  if(G.enemy.boss && wasCalm && G.enemyHp <= half && G.enemyHp > 0) fx("enrage");
   if(sourceName) addLog("<b>" + sourceName + "</b>で " + dealt + "ダメージ" + (absorbed ? "（バリアが" + absorbed + "吸収）" : "") + "。");
 }
 
 function gainBlock(n){
   if(n <= 0) return;
   G.block += n;
-  addFloat("enemy", "ポイント+" + n, "block");
+  fx("block", {n:n});
 }
 function healBalance(n){
   if(n <= 0) return;
   G.balance = Math.min(MAX_BALANCE, G.balance + n);
-  addFloat("enemy", "+" + yen(n), "heal");
+  fx("heal", {n:n});
 }
 
 function applyRecurring(rec, sourceName){
@@ -801,6 +1246,7 @@ function checkEnemyDead(){
   if(G.enemyHp > 0 || G.screen !== "battle") return false;
   G.animating = true;
   sfx("win");
+  fx("defeat", {boss:!!G.enemy.boss});
   addLog("<b>" + G.enemy.name + "</b>を倒した！", "good");
   render();
   setTimeout(function(){
@@ -813,6 +1259,7 @@ function checkEnemyDead(){
       G.balance = Math.min(MAX_BALANCE, G.balance + G.lastIncome);
       G.rewardChoices = pickRewards();
       G.screen = "reward";
+      fx("income", {n:G.lastIncome});
     }
     window.scrollTo(0,0);
     render();
@@ -860,10 +1307,11 @@ function startBattle(){
   G.nextFeeHalf = false;
   G.drawPenalty = 0;
   G.drawPile = shuffle(G.deck.slice());
-  G.floats = [];
+  G.fxQueue = [];
   G.screen = "battle";
   drawCards(5);
   addLog("<b>" + G.enemy.name + "</b>が現れた！" + G.enemy.line);
+  if(G.enemy.boss){ fx("boss", {name:G.enemy.name}); sfx("boss"); }
   window.scrollTo(0,0);
   render();
 }
@@ -885,6 +1333,7 @@ function playCard(uid){
   var card = G.hand[idx], d = DEFS[card.defId];
   if(G.energy < d.cost) return;
   if(d.selfCost && G.balance <= d.selfCost) return;
+  FX.throwCard(uid, d);
   G.energy -= d.cost;
   G.hand.splice(idx,1);
   G.stats.cardsPlayed++;
@@ -895,23 +1344,26 @@ function playCard(uid){
     G.stats.maxActive = Math.max(G.stats.maxActive, G.active.length);
     sfx("contract");
     addLog("<b>" + d.name + "</b>と契約した！（月額" + yen(subFee(sub)) + (d.trial ? "、最初2回は0円" : "") + "）", "good");
+    fx("contract", {uid:sub.uid});
     var extra = applyRecurring(d.rec, d.name);
     if(extra) drawCards(extra);
   }else{
     sfx(d.dmg || d.special === "synergyDmg" ? "hit" : "play");
     if(d.selfCost){
       G.balance -= d.selfCost;
+      fx("pay", {n:d.selfCost});
       addLog("<b>" + d.name + "</b>：残高-" + yen(d.selfCost) + "。", "bad");
     }
     if(d.special === "synergyDmg"){
       var dmg = G.active.length * 7;
       if(dmg > 0) damageEnemy(dmg, d.name);
-      else addLog("<b>" + d.name + "</b>：契約中サブスクがなく、効果なし…", "bad");
+      else{ fx("miss"); addLog("<b>" + d.name + "</b>：契約中サブスクがなく、効果なし…", "bad"); }
     }else if(d.special === "blockPerSub"){
       gainBlock(400 + G.active.length * 500);
       addLog("<b>" + d.name + "</b>：ポイント+" + (400 + G.active.length*500) + "。");
     }else if(d.special === "halfFee"){
       G.nextFeeHalf = true;
+      fx("half");
       addLog("<b>" + d.name + "</b>：次回の月額請求が半額になる。", "good");
     }
     if(d.dmg) damageEnemy(d.dmg, d.name);
@@ -921,8 +1373,6 @@ function playCard(uid){
     if(!d.exhaust) G.discard.push(card);
   }
   render();
-  var art = document.getElementById("enemy-art");
-  if(art && (d.dmg || d.special === "synergyDmg" || (d.rec && d.rec.dmg))) art.classList.add("hit");
   checkEnemyDead();
 }
 
@@ -944,8 +1394,8 @@ function enemyAttack(amount){
   G.block -= absorbed;
   var dealt = amount - absorbed;
   G.balance -= dealt;
-  addFloat("enemy", "-" + yen(dealt), "fee");
-  sfx("hurt");
+  fx("attack", {dealt:dealt, absorbed:absorbed});
+  sfx(dealt > 0 ? "hurt" : "guard");
   addLog("<b>" + G.enemy.name + "</b>の攻撃！" + yen(amount) + "のダメージ"
     + (absorbed ? "（ポイントが" + yen(absorbed) + "肩代わり）" : "") + "。", "bad");
   return dealt;
@@ -967,23 +1417,26 @@ async function endTurn(){
   }else if(it.type === "drain"){
     enemyAttack(it.v + info.enrage);
     G.enemyHp = Math.min(G.enemy.hp, G.enemyHp + it.heal);
-    addFloat("enemy", "HP+" + it.heal, "heal");
+    fx("enemyHeal", {n:it.heal});
     addLog("<b>" + G.enemy.name + "</b>はHPを" + it.heal + "回復した。", "bad");
   }else if(it.type === "charge"){
     addLog("<b>" + G.enemy.name + "</b>は力をためている…", "bad");
+    fx("charge");
     sfx("click");
   }else if(it.type === "guard"){
     G.enemyBlock += it.v;
+    fx("guard", {n:it.v});
     addLog("<b>" + G.enemy.name + "</b>はバリア" + it.v + "を張った。");
     sfx("click");
   }else if(it.type === "debuff"){
     G.drawPenalty = 1;
+    fx("sleepy");
     addLog("<b>" + G.enemy.name + "</b>の眠気攻撃！次のターンの手札-1。", "bad");
     sfx("hurt");
   }else if(it.type === "hike"){
     G.active.forEach(function(sub){ sub.feeBonus += 100; });
     addLog("<b>" + G.enemy.name + "</b>の値上げ！契約中の月額が各+100円になった。", "bad");
-    addFloat("enemy", "値上げ！", "fee");
+    fx("hike");
     sfx("hurt");
   }
   G.intentIdx++;
@@ -996,11 +1449,12 @@ async function endTurn(){
   G.block = 0;
   G.energy = G.maxEnergy;
   var feeTotal = activeFeeTotal();
-  var charged = feeTotal;
+  var charged = feeTotal, billItems = G.active.map(function(sub){ return {uid:sub.uid, fee:subFee(sub)}; });
   if(G.nextFeeHalf && feeTotal > 0){
     charged = Math.round(feeTotal / 2 / 100) * 100;
     addLog("請求半額クーポン適用：" + yen(feeTotal) + " → <b>" + yen(charged) + "</b>。", "good");
   }
+  if(G.active.length) fx("bill", {charged:charged, half:charged < feeTotal, items:billItems});
   G.nextFeeHalf = false;
   G.active.forEach(function(sub){
     var d = DEFS[sub.defId];
@@ -1012,7 +1466,6 @@ async function endTurn(){
   if(charged > 0){
     G.balance -= charged;
     G.stats.totalFees += charged;
-    addFloat("enemy", "月額 -" + yen(charged), "fee");
     addLog("月額請求：契約中" + G.active.length + "件で合計<b>" + yen(charged) + "</b>。", "bad");
     sfx("coin");
   }else if(G.active.length){
@@ -1024,6 +1477,7 @@ async function endTurn(){
 
   var extraDraw = 0;
   G.active.slice().forEach(function(sub){
+    fx("recur", {uid:sub.uid});
     extraDraw += applyRecurring(DEFS[sub.defId].rec, DEFS[sub.defId].name);
   });
   if(G.active.length) sfx("play");
