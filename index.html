@@ -8,420 +8,690 @@
 <title>サブスク契約カードゲーム</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#e7e8f6; --bg2:#d9dbf2; --panel:#ffffff; --panel2:#f2f2fb;
-    --ink:#1c1c38; --muted:#5b5b7d; --line:#cfcfe6;
-    --violet:#7c5cff; --violet-d:#5b3df0; --cyan:#0ea5c6; --coral:#ff5a76;
-    --yellow:#ffb703; --green:#1fae6b; --red:#e05260; --gold:#e8a100;
-    --shadow:0 10px 28px rgba(28,28,70,.16);
-    --card-bg:#fffdf6; --card-ink:#23233f;
+    --bg:#eef2f7; --bg2:#e4eaf2; --panel:#ffffff; --panel2:#f6f8fb;
+    --ink:#0f172a; --muted:#5b677a; --subtle:#94a3b8; --line:#d8e0ec;
+    --blue:#1a6df0; --blue-d:#0f56c9; --blue-soft:#edf4ff;
+    --violet:#1a6df0; --violet-d:#0f56c9; --cyan:#0284c7; --coral:#dc2626;
+    --yellow:#f59e0b; --green:#059669; --green-soft:#ecfdf5; --red:#dc2626; --red-soft:#fef2f2; --gold:#d97706;
+    --shadow:0 2px 12px rgba(15,23,42,.07), 0 1px 2px rgba(15,23,42,.05);
+    --shadow-lg:0 12px 30px rgba(15,23,42,.12);
+    --card-bg:#ffffff; --card-ink:#0f172a;
+    --mono-font:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#12122a; --bg2:#1a1a3d; --panel:#1f1f42; --panel2:#262650;
-      --ink:#f2f2ff; --muted:#b9b9d9; --line:#3a3a6e;
-      --shadow:0 10px 28px rgba(0,0,0,.45);
+      --bg:#0d1320; --bg2:#11192b; --panel:#172133; --panel2:#1e2a40;
+      --ink:#f1f5f9; --muted:#94a3b8; --subtle:#64748b; --line:#2c3b55;
+      --blue:#3b82f6; --blue-d:#2563eb; --blue-soft:#172947;
+      --green-soft:#0d2d22; --red-soft:#35151a;
+      --shadow:0 4px 18px rgba(0,0,0,.35);
+      --shadow-lg:0 14px 36px rgba(0,0,0,.5);
     }
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0; color:var(--ink);
-    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;
-    background:
-      radial-gradient(900px 480px at 85% -10%, rgba(124,92,255,.28), transparent 60%),
-      radial-gradient(700px 420px at -10% 30%, rgba(14,165,198,.22), transparent 60%),
-      linear-gradient(180deg,var(--bg),var(--bg2));
+    font-family:"Noto Sans JP",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;
+    background:linear-gradient(180deg,var(--bg),var(--bg2));
     min-height:100vh;
     padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
   }
-  h1,h2,h3{font-family:"Zen Maru Gothic","M PLUS Rounded 1c",sans-serif; margin:0}
+  h1,h2,h3{font-family:inherit; margin:0; letter-spacing:-.015em}
   button{font:inherit; cursor:pointer; min-height:40px}
-  button:focus-visible{outline:3px solid var(--yellow); outline-offset:2px}
-  .wrap{max-width:1120px; margin:0 auto; padding:16px 14px 28px}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--yellow); outline-offset:2px}
+  .wrap{max-width:1120px; margin:0 auto; padding:14px 14px 28px}
   .yen{font-variant-numeric:tabular-nums; font-weight:800}
 
-  /* ---------- start screen ---------- */
-  .hero{text-align:center; padding:22px 6px 8px}
-  .hero h1{font-size:clamp(2.1rem,8vw,3.6rem); font-weight:900; line-height:1.3; margin:0 0 12px}
-  .hero h1 .hl{color:var(--violet)}
-  .hero .hl2{color:var(--coral)}
-  .hero p.lead{color:var(--muted); font-size:1.05rem; font-weight:700; line-height:1.7; max-width:520px; margin:0 auto}
+  /* ---------- start screen (SaaS LP風・文字少なめ) ---------- */
+  .hero{text-align:center; padding:26px 8px 12px; max-width:740px; margin:0 auto}
+  .hero-brand{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--panel); border:1px solid var(--line); border-radius:999px;
+    padding:6px 14px; font-size:.82rem; font-weight:700; color:var(--muted);
+    box-shadow:var(--shadow); margin-bottom:18px;
+  }
+  .hero-brand .logo-mark{
+    width:20px; height:20px; border-radius:6px; background:var(--blue); color:#fff;
+    display:inline-flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:900;
+  }
+  .hero h1{font-size:clamp(2rem,7.8vw,3.3rem); font-weight:900; line-height:1.28; margin:0 0 12px; letter-spacing:-.025em}
+  .hero h1 .hl{color:var(--blue)}
+  .hero .hl2{color:var(--red)}
+  .hero p.lead{color:var(--muted); font-size:1.02rem; font-weight:500; line-height:1.7; max-width:480px; margin:0 auto}
+  .start-cta-wrap{margin-top:24px; display:flex; flex-direction:column; align-items:center; gap:8px}
   .start-btn{
-    margin-top:24px; border:0; border-radius:999px; padding:18px 64px;
-    font-size:1.4rem; font-weight:800; color:#fff; min-height:66px;
-    background:linear-gradient(135deg,var(--violet),var(--coral));
-    box-shadow:0 12px 26px rgba(124,92,255,.4);
-    transition:transform .15s ease;
-  }
-  .start-btn:hover{transform:translateY(-2px) scale(1.02)}
-  .start-btn:active{transform:scale(.98)}
-  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; max-width:700px; margin:34px auto 0}
-  .step{background:var(--panel); border:2px solid var(--line); border-radius:20px; padding:18px 10px 16px; box-shadow:var(--shadow)}
-  .step .ico{width:54px; height:54px; border-radius:17px; margin:0 auto; color:#fff;
-    display:flex; align-items:center; justify-content:center;
-    font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:1.6rem}
-  .step:nth-child(1) .ico{background:linear-gradient(140deg,#0b8fb0,#3fd2f2)}
-  .step:nth-child(2) .ico{background:linear-gradient(140deg,var(--violet),#b18cff)}
-  .step:nth-child(3) .ico{background:linear-gradient(140deg,var(--coral),#ff8a5c)}
-  .step p{margin:11px 0 0; font-weight:800; line-height:1.5; font-size:.98rem}
-  .step p small{display:block; color:var(--muted); font-weight:700; font-size:.82rem; margin-top:3px; line-height:1.55}
-  .foe-row{display:flex; justify-content:center; align-items:flex-end; gap:4px; margin-top:30px}
-  .foe-row svg{width:clamp(44px,11vw,76px); height:auto}
-  .foe-row svg:last-child{width:clamp(58px,14vw,96px)}
-  .foe-caption{color:var(--muted); font-weight:700; font-size:.92rem; margin:8px 0 0}
-  .foe-caption b{color:var(--coral)}
-  @media (max-width:560px){
-    .steps{gap:8px; margin-top:28px}
-    .step{padding:14px 6px 12px; border-radius:16px}
-    .step .ico{width:44px; height:44px; font-size:1.3rem; border-radius:14px}
-    .step p{font-size:.86rem}
-    .step p small{font-size:.74rem}
-  }
-  .note{text-align:center; color:var(--muted); font-size:.88rem; margin-top:18px; line-height:1.7}
-
-  /* ---------- status bar ---------- */
-  .statusbar{
-    position:sticky; top:0; z-index:30; display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center;
-    background:var(--panel); border:2px solid var(--line); border-radius:16px;
-    padding:10px 16px; box-shadow:var(--shadow); margin-bottom:14px;
-  }
-  .stat{display:flex; flex-direction:column; line-height:1.25; position:relative}
-  .stat .label{font-size:.72rem; color:var(--muted); font-weight:700; letter-spacing:.06em}
-  .stat .value{font-size:1.18rem; font-weight:800; font-variant-numeric:tabular-nums}
-  .stat.balance .value{color:var(--green)}
-  .stat.balance.low .value{color:var(--red)}
-  .stat.fee .value{color:var(--coral)}
-  .stat.point .value{color:var(--cyan)}
-  .statusbar .spacer{flex:1}
-  .icon-btn{background:var(--panel2); color:var(--ink); border:2px solid var(--line); border-radius:12px;
-    padding:6px 14px; font-weight:700; font-size:.88rem; min-height:40px}
-  .progress{display:flex; gap:6px; align-items:center; flex-wrap:wrap}
-  .pip{width:30px; height:30px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
-    background:var(--panel2); border:2px solid var(--line); font-weight:800; font-size:.85rem; color:var(--muted)}
-  .pip.now{background:var(--violet); border-color:var(--violet); color:#fff}
-  .pip.done{background:var(--green); border-color:var(--green); color:#fff}
-  .pip.boss{border-color:var(--coral)}
-
-  /* ---------- battle layout ---------- */
-  .battle-grid{display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:14px; align-items:start}
-  @media (max-width:860px){ .battle-grid{grid-template-columns:minmax(0,1fr)} }
-  .stage{
-    position:relative; overflow:hidden; border-radius:22px; border:2px solid var(--line);
-    background:linear-gradient(150deg, var(--panel) 30%, color-mix(in srgb, var(--ecolor,#7c5cff) 26%, var(--panel)));
-    box-shadow:var(--shadow); padding:20px;
-    display:flex; gap:20px; align-items:center;
-  }
-  .enemy-art{flex:0 0 auto; width:min(230px,44vw); position:relative}
-  .enemy-art svg{width:100%; height:auto; display:block; animation:bob 2.6s ease-in-out infinite}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-  .enemy-info{flex:1; min-width:200px}
-  .enemy-info .stage-label{font-size:.8rem; font-weight:800; color:var(--muted); letter-spacing:.1em}
-  .enemy-info h2{font-size:clamp(1.5rem,4.5vw,2.1rem); font-weight:900; margin:2px 0 4px}
-  .enemy-info .line{color:var(--muted); font-size:.95rem; margin:0 0 12px}
-  .hpbar{height:20px; background:var(--panel2); border:2px solid var(--line); border-radius:999px; overflow:hidden; position:relative}
-  .hpbar .fill{height:100%; background:linear-gradient(90deg,var(--coral),#ff8a5c); border-radius:999px; transition:width .5s ease}
-  .hptext{font-weight:800; margin-top:5px; font-variant-numeric:tabular-nums}
-  .hptext .shield{color:var(--cyan); margin-left:10px}
-  .intent{display:inline-flex; align-items:center; gap:8px; margin-top:12px; background:var(--panel);
-    border:2px dashed var(--coral); color:var(--ink); border-radius:12px; padding:7px 14px; font-weight:800; font-size:.95rem}
-  .intent .tag{background:var(--coral); color:#fff; border-radius:8px; padding:2px 9px; font-size:.78rem}
-  .intent.calm{border-color:var(--line)}
-  .intent.calm .tag{background:var(--muted)}
-  @media (max-width:560px){
-    .stage{flex-direction:column; text-align:center; padding:16px 14px}
-    .enemy-info{min-width:0; width:100%}
-    .hpbar{max-width:340px; margin:0 auto}
-  }
-
-  /* ---------- active subs ---------- */
-  .subs-panel{margin-top:14px; background:var(--panel); border:2px solid var(--line); border-radius:18px;
-    padding:14px 16px; box-shadow:var(--shadow)}
-  .subs-panel h3{font-size:1rem; display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
-  .subs-panel h3 .total{color:var(--coral); font-size:.92rem}
-  .subs-empty{color:var(--muted); font-size:.92rem; margin:8px 0 2px; line-height:1.7}
-  .subs-list{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
-  .sub-chip{display:flex; align-items:center; gap:10px; background:var(--panel2); border:2px solid var(--violet);
-    border-radius:14px; padding:8px 8px 8px 12px}
-  .sub-chip .mono{width:36px; height:36px; border-radius:10px; background:var(--violet); color:#fff;
-    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.05rem; flex:0 0 auto}
-  .sub-chip .meta{line-height:1.35}
-  .sub-chip .name{font-weight:800; font-size:.95rem}
-  .sub-chip .desc{color:var(--muted); font-size:.8rem}
-  .sub-chip .fee{color:var(--coral); font-weight:800; font-size:.85rem; white-space:nowrap}
-  .sub-chip .fee.free{color:var(--green)}
-  .cancel-btn{background:transparent; border:2px solid var(--line); color:var(--muted); border-radius:10px;
-    padding:5px 12px; font-weight:700; font-size:.85rem; min-height:38px}
-  .cancel-btn:not(:disabled):hover{border-color:var(--red); color:var(--red)}
-  .cancel-btn:disabled{opacity:.55; cursor:not-allowed}
-
-  /* ---------- hand & cards ---------- */
-  .hand-head{display:flex; align-items:baseline; gap:12px; margin:18px 2px 10px; flex-wrap:wrap}
-  .hand-head h3{font-size:1.05rem}
-  .hand-head .piles{color:var(--muted); font-size:.88rem; font-weight:700}
-  .hand{display:grid; grid-template-columns:repeat(auto-fill,minmax(138px,1fr)); gap:12px}
-  @media (max-width:560px){ .hand{grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:9px} }
-  .card{
-    position:relative; text-align:left; border-radius:16px; padding:0; overflow:hidden;
-    background:var(--card-bg); color:var(--card-ink);
-    border:3px solid #c9c9dd; box-shadow:0 6px 16px rgba(28,28,70,.18);
-    display:flex; flex-direction:column; min-height:176px; width:100%;
+    border:0; border-radius:12px; padding:16px 56px;
+    font-size:1.25rem; font-weight:800; color:#fff; min-height:60px;
+    background:linear-gradient(180deg,#2578ff,var(--blue-d));
+    box-shadow:0 8px 20px rgba(26,109,240,.34);
     transition:transform .15s ease, box-shadow .15s ease;
   }
-  .card.rare{border-color:#4aa8e0}
-  .card.epic{border-color:var(--gold); box-shadow:0 6px 20px rgba(232,161,0,.45)}
-  button.card:not(:disabled):hover{transform:translateY(-6px); box-shadow:0 14px 24px rgba(28,28,70,.28)}
-  button.card:not(:disabled):active{transform:translateY(-2px) scale(.98)}
-  .card:disabled{opacity:.5; cursor:not-allowed; color:var(--card-ink)}
-  .card > span{display:block}
-  .card .head{display:flex; align-items:center; gap:8px; padding:9px 10px 7px; color:#fff}
-  .card.sub .head{background:linear-gradient(120deg,var(--violet),#9a6bff)}
-  .card.act .head{background:linear-gradient(120deg,#0b8fb0,var(--cyan))}
-  .card .cost{flex:0 0 auto; width:30px; height:30px; border-radius:50%; background:#fff; color:var(--violet-d);
-    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.05rem;
-    border:3px solid var(--yellow)}
-  .card .cname{font-weight:800; font-size:.98rem; line-height:1.3}
-  .card .art{display:flex; align-items:center; justify-content:center; padding:10px 0 2px}
-  .card .art .mono{width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center;
-    font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:1.7rem; color:#fff}
-  .card.sub .art .mono{background:linear-gradient(140deg,var(--violet),#b18cff)}
-  .card.act .art .mono{background:linear-gradient(140deg,#0b8fb0,#3fd2f2)}
-  .card .ctype{text-align:center; font-size:.72rem; font-weight:800; letter-spacing:.12em; color:#8a8aa8; margin-top:6px}
-  .card .cdesc{padding:5px 11px 10px; font-size:.86rem; line-height:1.6; text-align:center; flex:1}
-  .card .cdesc b{color:var(--violet-d)}
-  .card .foot{padding:7px 10px; font-size:.82rem; font-weight:800; text-align:center}
-  .card .foot.fee{background:#ffe9ee; color:#c22e4a}
-  .card .foot.free{background:#e2f7ec; color:#0f7a4a}
-  .card .foot.none{background:#eef0fa; color:#6a6a8f}
+  .start-btn:hover{transform:translateY(-2px); box-shadow:0 12px 26px rgba(26,109,240,.42)}
+  .start-btn:active{transform:scale(.98)}
+  .start-fine{font-size:.7rem; color:var(--subtle); line-height:1.5}
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; max-width:680px; margin:30px auto 0}
+  .step{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 10px 14px; box-shadow:var(--shadow)}
+  .step .ico{width:44px; height:44px; border-radius:11px; margin:0 auto; color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.2rem}
+  .step:nth-child(1) .ico{background:#0284c7}
+  .step:nth-child(2) .ico{background:var(--blue)}
+  .step:nth-child(3) .ico{background:var(--red)}
+  .step p{margin:10px 0 0; font-weight:800; line-height:1.45; font-size:.94rem}
+  .step p small{display:block; color:var(--muted); font-weight:500; font-size:.78rem; margin-top:3px; line-height:1.5}
+  .foe-row{display:flex; justify-content:center; align-items:flex-end; gap:8px; margin-top:28px; flex-wrap:nowrap}
+  .foe-row svg{width:clamp(44px,12vw,76px); height:auto; filter:drop-shadow(0 3px 6px rgba(15,23,42,.12))}
+  .foe-row svg:last-child{width:clamp(54px,14vw,88px)}
+  .foe-caption{color:var(--muted); font-weight:700; font-size:.88rem; margin:10px 0 0}
+  .foe-caption b{color:var(--red)}
   @media (max-width:560px){
-    .card{min-height:150px}
-    .card .head{padding:7px 8px 5px; gap:6px}
-    .card .cname{font-size:.8rem}
-    .card .art{padding:7px 0 0}
-    .card .cdesc{font-size:.78rem; line-height:1.55; padding:4px 8px 8px}
-    .card .art .mono{width:38px; height:38px; font-size:1.25rem; border-radius:12px}
-    .card .cost{width:25px; height:25px; font-size:.92rem; border-width:2px}
-    .card .foot{padding:6px 6px; font-size:.78rem}
+    .hero{padding:18px 4px 8px}
+    .steps{gap:8px; margin-top:24px}
+    .step{padding:12px 6px 10px; border-radius:12px}
+    .step .ico{width:38px; height:38px; font-size:1.05rem; border-radius:10px}
+    .step p{font-size:.82rem}
+    .step p small{font-size:.7rem}
   }
+  .note{text-align:center; color:var(--muted); font-size:.84rem; margin-top:12px; line-height:1.6}
+
+  /* ---------- status bar (コンパクト口座ヘッダー) ---------- */
+  .statusbar{
+    position:sticky; top:0; z-index:30; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:8px 14px; box-shadow:var(--shadow); margin-bottom:10px;
+  }
+  .stat{display:flex; flex-direction:column; line-height:1.15; position:relative}
+  .stat .label{font-size:.66rem; color:var(--muted); font-weight:700; letter-spacing:.03em}
+  .stat .value{font-size:1.1rem; font-weight:900; font-variant-numeric:tabular-nums}
+  .stat.balance .value{color:var(--green)}
+  .stat.balance.low .value{color:var(--red)}
+  .stat.fee .value{color:var(--red)}
+  .stat.point .value{color:var(--cyan)}
+  .statusbar .spacer{flex:1}
+  .icon-btn{background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:8px;
+    padding:5px 10px; font-weight:700; font-size:.78rem; min-height:36px; transition:background .12s ease}
+  .icon-btn:hover{background:var(--blue-soft); border-color:var(--blue)}
+  .progress{display:flex; gap:4px; align-items:center; flex-wrap:nowrap}
+  .pip{width:24px; height:24px; border-radius:7px; display:inline-flex; align-items:center; justify-content:center;
+    background:var(--panel2); border:1px solid var(--line); font-weight:800; font-size:.74rem; color:var(--muted)}
+  .pip.now{background:var(--blue); border-color:var(--blue); color:#fff}
+  .pip.done{background:var(--green); border-color:var(--green); color:#fff}
+  .pip.boss{border-color:var(--red); color:var(--red)}
+  .pip.boss.now{background:var(--red); color:#fff}
+
+  /* ---------- battle layout & enemy (通知・請求・重要メール風・省スペース) ---------- */
+  .battle-grid{display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:12px; align-items:start}
+  @media (max-width:860px){ .battle-grid{grid-template-columns:minmax(0,1fr)} }
+  .stage{
+    position:relative; overflow:hidden; border-radius:12px; border:1px solid var(--line);
+    background:var(--panel); box-shadow:var(--shadow); padding:0;
+  }
+  .stage-topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:6px 12px; font-size:.74rem; font-weight:700;
+    background:var(--panel2); border-bottom:1px solid var(--line); color:var(--muted);
+  }
+  .stage-topbar .win-dots{display:inline-flex; align-items:center; gap:4px}
+  .stage-topbar .win-dot{width:7px; height:7px; border-radius:50%; background:var(--line)}
+  .stage-topbar .win-title{display:inline-flex; align-items:center; gap:6px; font-weight:800; color:var(--ink); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .stage-topbar .badge-pill{
+    font-size:.66rem; font-weight:800; padding:2px 8px; border-radius:999px;
+    background:var(--blue-soft); color:var(--blue); white-space:nowrap; flex:0 0 auto;
+  }
+  .stage-body{
+    padding:12px 14px; display:flex; gap:14px; align-items:center;
+  }
+  /* ボス「値上げ大魔王」：重要なお知らせメール風（常時ライト紙面） */
+  .stage.is-boss{
+    background:#ffffff; color:#111827; border:2px solid #b91c1c;
+    box-shadow:0 8px 24px rgba(185,28,28,.18);
+  }
+  .stage.is-boss .stage-topbar{
+    background:#b91c1c; color:#ffffff; border-bottom:0; padding:7px 12px;
+  }
+  .stage.is-boss .stage-topbar .win-title{color:#ffffff; font-size:.8rem; letter-spacing:.02em}
+  .stage.is-boss .stage-topbar .badge-pill{background:#fee2e2; color:#991b1b}
+  .stage.is-boss .enemy-info h2{color:#111827}
+  .stage.is-boss .hpbar{background:#f1f5f9; border-color:#cbd5e1}
+  .stage.is-boss .hptext{color:#111827}
+  .stage.is-boss .intent{background:#fef2f2; color:#7f1d1d; border-color:#dc2626}
+  .stage.is-boss .info-dot{background:#fee2e2; color:#991b1b; border-color:#fecaca}
+
+  .enemy-art{flex:0 0 auto; width:min(144px,32vw); position:relative}
+  .enemy-art svg{width:100%; height:auto; display:block; animation:bob 2.6s ease-in-out infinite; filter:drop-shadow(0 5px 12px rgba(15,23,42,.12))}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .enemy-info{flex:1; min-width:0}
+  .enemy-head-row{display:flex; align-items:center; gap:6px; margin-bottom:6px}
+  .enemy-info h2{font-size:clamp(1.15rem,3.6vw,1.55rem); font-weight:900; margin:0; line-height:1.2}
+  .enrage-pill{
+    font-size:.66rem; font-weight:900; padding:2px 6px; border-radius:6px;
+    background:#dc2626; color:#fff; white-space:nowrap;
+  }
+  .info-dot{
+    margin-left:auto; flex:0 0 auto; width:26px; height:26px; min-height:26px; border-radius:999px;
+    border:1px solid var(--line); background:var(--panel2); color:var(--muted);
+    font-size:.74rem; font-weight:900; display:inline-flex; align-items:center; justify-content:center; padding:0;
+  }
+  .info-dot:hover{border-color:var(--blue); color:var(--blue); background:var(--blue-soft)}
+  .hpbar{height:13px; background:var(--panel2); border:1px solid var(--line); border-radius:999px; overflow:hidden; position:relative}
+  .hpbar .fill{height:100%; background:linear-gradient(90deg,#dc2626,#f97316); border-radius:999px; transition:width .5s ease}
+  .hptext{font-weight:800; margin-top:4px; font-size:.82rem; font-variant-numeric:tabular-nums; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .hptext .shield{color:var(--cyan); font-size:.78rem}
+  .intent{display:inline-flex; align-items:center; gap:6px; margin-top:7px; background:var(--red-soft);
+    border:1px solid color-mix(in srgb, var(--red) 45%, transparent); color:var(--ink); border-radius:8px; padding:5px 10px; font-weight:800; font-size:.82rem; line-height:1.3}
+  .intent .tag{background:var(--red); color:#fff; border-radius:5px; padding:1px 6px; font-size:.66rem; font-weight:800; flex:0 0 auto}
+  .intent.calm{background:var(--panel2); border-color:var(--line)}
+  .intent.calm .tag{background:var(--muted)}
+
+  /* ---------- active subs (持ち越し契約一覧・コンパクト) ---------- */
+  .subs-panel{margin-top:10px; background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:9px 12px; box-shadow:var(--shadow)}
+  .subs-panel.danger{border-color:var(--red); background:var(--red-soft)}
+  .subs-panel h3{font-size:.82rem; display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+  .subs-panel h3 .sub-badge{font-size:.64rem; font-weight:800; background:var(--blue-soft); color:var(--blue); padding:2px 7px; border-radius:999px}
+  .subs-panel h3 .warn-badge{font-size:.64rem; font-weight:900; background:var(--red); color:#fff; padding:2px 7px; border-radius:999px}
+  .subs-panel h3 .total{color:var(--red); font-size:.84rem; margin-left:auto; font-variant-numeric:tabular-nums; font-weight:900}
+  .subs-empty{color:var(--muted); font-size:.76rem; margin:5px 0 0; line-height:1.4}
+  .subs-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(204px,1fr)); gap:6px; margin-top:7px}
+  .sub-chip{
+    display:flex; flex-direction:column; gap:2px; background:var(--panel2); border:1px solid var(--line);
+    border-left:3.5px solid var(--c,var(--blue)); border-radius:8px; padding:5px 7px; cursor:pointer;
+  }
+  .sub-chip-top{display:flex; align-items:center; gap:5px; min-width:0}
+  .sub-chip .mono{width:20px; height:20px; border-radius:5px; background:var(--c,var(--blue)); color:#fff;
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto}
+  .sub-chip .mono svg{width:13px; height:13px}
+  .sub-chip .name{font-weight:800; font-size:.76rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0}
+  .sub-chip .fee{color:var(--red); font-weight:900; font-size:.74rem; white-space:nowrap; flex:0 0 auto; font-variant-numeric:tabular-nums}
+  .sub-chip .fee.free{color:var(--green)}
+  .sub-chip-bot{display:flex; align-items:center; justify-content:space-between; gap:4px}
+  .sub-chip .desc{color:var(--muted); font-size:.68rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  .sub-chip .hike-tag{color:var(--red); font-weight:800; font-size:.62rem; margin-left:2px}
+  /* 解約ボタン：目立たない極小リンク風（タップしやすい余白確保） */
+  .cancel-btn{
+    background:transparent; border:0; color:var(--subtle); border-radius:5px;
+    padding:2px 5px; font-weight:600; font-size:.66rem; min-height:24px; line-height:1.2;
+    text-decoration:underline; text-underline-offset:2px; white-space:nowrap; flex:0 0 auto;
+  }
+  .cancel-btn:not(:disabled):hover{color:var(--red); background:var(--red-soft)}
+  .cancel-btn:disabled{opacity:.65; cursor:not-allowed; text-decoration:none; font-size:.64rem}
+
+  /* ---------- hand & cards (名前・月額・効果1行のシンプル料金プランカード) ---------- */
+  .hand-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:10px 2px 6px}
+  .hand-head h3{font-size:.86rem}
+  .hand-head .piles{color:var(--muted); font-size:.74rem; font-weight:700}
+  .hand{display:grid; grid-template-columns:repeat(auto-fill,minmax(172px,1fr)); gap:8px}
+  @media (max-width:560px){ .hand{grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px} }
+
+  .card{
+    position:relative; text-align:left; border-radius:11px; padding:0; overflow:hidden;
+    background:#ffffff; color:#0f172a;
+    border:1.5px solid #cbd5e1; box-shadow:0 2px 8px rgba(15,23,42,.07);
+    display:flex; flex-direction:column; min-height:98px; width:100%;
+    transition:transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+  }
+  .card.sub{border-top:4px solid var(--c, var(--blue))}
+  .card.sub.rare{border-color:#93c5fd; border-top:4px solid var(--c, #1d4ed8)}
+  .card.sub.epic{border-color:#f59e0b; border-top:4px solid #d97706; box-shadow:0 4px 14px rgba(217,119,6,.18)}
+  .card.act{background:#f8fafc; border:1.5px dashed #94a3b8; border-top:4px solid #0284c7}
+  .card.act.rare{border-color:#0284c7; background:#f0f9ff}
+
+  /* 報酬画面の真ん中「★おすすめ」強調カード */
+  .card.featured{
+    border:2px solid #1a6df0; border-top-width:2px;
+    box-shadow:0 8px 22px rgba(26,109,240,.2);
+  }
+  .card .feat-strip{
+    background:#1a6df0; color:#fff; font-size:.64rem; font-weight:800;
+    text-align:center; padding:2px 6px; letter-spacing:.04em;
+  }
+
+  button.card:not(:disabled):not(.is-disabled):hover{transform:translateY(-3px); box-shadow:0 10px 20px rgba(15,23,42,.13); border-color:var(--blue)}
+  button.card:not(:disabled):not(.is-disabled):active{transform:scale(.98)}
+  .card:disabled,.card.is-disabled{opacity:.46; cursor:not-allowed; color:#0f172a}
+  .card > span{display:block}
+
+  .card .plan-top{
+    display:flex; align-items:center; gap:5px; padding:7px 7px 3px;
+  }
+  .card .cost{
+    flex:0 0 auto; width:21px; height:21px; border-radius:6px;
+    background:#0f172a; color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:.78rem; font-variant-numeric:tabular-nums;
+  }
+  .card.sub .cost{background:var(--blue)}
+  .card.act .cost{background:#0284c7}
+  .card .logo-ico{
+    width:18px; height:18px; border-radius:5px; background:var(--c,#1a6df0); color:#fff;
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+  }
+  .card .logo-ico svg{width:12px; height:12px}
+  .card .cname{
+    font-weight:900; font-size:.78rem; color:#0f172a; line-height:1.2;
+    flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .card .card-q{
+    flex:0 0 auto; width:19px; height:19px; border-radius:999px;
+    background:#f1f5f9; color:#64748b; border:1px solid #e2e8f0;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:.64rem; font-weight:900; line-height:1;
+  }
+  .card .card-q:hover{background:#dbeafe; color:#1d4ed8; border-color:#93c5fd}
+
+  .card .price-box{
+    padding:2px 9px 5px; display:flex; align-items:baseline; gap:3px; flex-wrap:wrap;
+  }
+  .card .price-val{font-size:1.18rem; font-weight:900; color:#0f172a; line-height:1.05; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+  .card .price-val.free{color:#059669}
+  .card .price-val.self-cost{color:#dc2626}
+  .card .price-unit{font-size:.64rem; font-weight:700; color:#64748b}
+  .card .price-strike{font-size:.64rem; color:#94a3b8; text-decoration:line-through; margin-left:2px}
+  .card .type-tag{
+    margin-left:auto; font-size:.6rem; font-weight:800; padding:1px 6px; border-radius:999px;
+    background:#eff6ff; color:#1d4ed8;
+  }
+  .card.act .type-tag{background:#e0f2fe; color:#0369a1}
+
+  .card .effect-line{
+    margin-top:auto; padding:6px 9px 8px; border-top:1px solid #e2e8f0;
+    font-size:.76rem; line-height:1.3; color:#1e293b; font-weight:600;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .card .effect-line b{color:#0f172a; font-weight:900}
 
   /* ---------- bottom action bar ---------- */
   .actionbar{
-    position:sticky; bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    z-index:30; margin-top:16px;
-    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
-    background:var(--panel); border:2px solid var(--line); border-radius:18px;
-    padding:12px 16px; box-shadow:var(--shadow);
+    position:sticky; bottom:calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    z-index:30; margin-top:10px;
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:8px 14px; box-shadow:var(--shadow-lg);
   }
-  .energy{display:flex; align-items:center; gap:8px; font-weight:800}
-  .orbs{display:flex; gap:5px}
-  .orb{width:24px; height:24px; border-radius:50%; background:var(--panel2); border:2px solid var(--line)}
-  .orb.on{background:radial-gradient(circle at 35% 35%,#ffe29a,var(--yellow)); border-color:var(--gold)}
-  .end-btn{margin-left:auto; border:0; border-radius:999px; padding:13px 34px; min-height:52px;
-    background:linear-gradient(135deg,var(--coral),#ff8a5c); color:#fff; font-weight:800; font-size:1.08rem;
-    box-shadow:0 8px 20px rgba(255,90,118,.4); transition:transform .15s ease}
-  .end-btn:not(:disabled):hover{transform:translateY(-2px)}
-  .end-btn:disabled{opacity:.55; cursor:not-allowed}
-  .turn-label{font-weight:800; color:var(--muted)}
+  .energy{display:flex; align-items:center; gap:7px; font-weight:800; font-size:.86rem}
+  .orbs{display:flex; gap:4px}
+  .orb{width:20px; height:20px; border-radius:5px; background:var(--panel2); border:1.5px solid var(--line)}
+  .orb.on{background:linear-gradient(180deg,#3b82f6,#1d4ed8); border-color:#1d4ed8}
+  .end-btn{margin-left:auto; border:0; border-radius:10px; padding:10px 22px; min-height:44px;
+    background:linear-gradient(180deg,#ef4444,#dc2626); color:#fff; font-weight:800; font-size:.94rem;
+    box-shadow:0 4px 12px rgba(220,38,38,.3); transition:transform .15s ease}
+  .end-btn:not(:disabled):hover{transform:translateY(-1px)}
+  .end-btn:disabled{opacity:.5; cursor:not-allowed}
+  .turn-label{font-weight:800; color:var(--muted); font-size:.84rem}
 
-  /* ---------- log ---------- */
-  .log-panel{background:var(--panel); border:2px solid var(--line); border-radius:18px; padding:14px 16px; box-shadow:var(--shadow)}
-  .log-panel h3{font-size:1rem; margin-bottom:10px}
-  .log-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px;
-    max-height:520px; overflow-y:auto; font-size:.88rem; line-height:1.6}
-  .log-list li{border-bottom:1px dashed var(--line); padding-bottom:6px; color:var(--muted)}
+  /* ---------- log (ご利用明細・通知ログ) ---------- */
+  .log-panel{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; box-shadow:var(--shadow)}
+  .log-panel h3{font-size:.86rem; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between}
+  .log-panel h3 small{font-size:.68rem; color:var(--subtle); font-weight:600}
+  .log-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px;
+    max-height:460px; overflow-y:auto; font-size:.78rem; line-height:1.45}
+  .log-list li{border-bottom:1px dashed var(--line); padding-bottom:5px; color:var(--muted)}
   .log-list li b{color:var(--ink)}
   .log-list li.good{color:var(--green)} .log-list li.bad{color:var(--red)}
-  @media (max-width:860px){ .log-list{max-height:220px} }
-  details.help{margin-top:14px; background:var(--panel); border:2px solid var(--line); border-radius:18px; padding:4px 16px}
-  details.help summary{cursor:pointer; font-weight:800; padding:12px 0; min-height:40px}
-  details.help ul{margin:0 0 14px; padding-left:1.2em; color:var(--muted); line-height:1.85; font-size:.92rem}
+  @media (max-width:860px){ .log-list{max-height:170px} }
+  details.help{margin-top:10px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:2px 14px}
+  details.help summary{cursor:pointer; font-weight:800; padding:10px 0; min-height:40px; font-size:.84rem}
+  details.help ul{margin:0 0 12px; padding-left:1.2em; color:var(--muted); line-height:1.7; font-size:.8rem}
 
-  /* ---------- reward / result ---------- */
-  .center-screen{text-align:center; padding:18px 0 6px}
-  .center-screen h2{font-size:clamp(1.7rem,5.5vw,2.5rem); font-weight:900; margin-bottom:8px}
-  .center-screen .sub{color:var(--muted); line-height:1.8; margin:0 auto 6px; max-width:620px}
-  .income{display:inline-block; background:#e2f7ec; color:#0f7a4a; border:2px solid var(--green);
-    font-weight:800; border-radius:999px; padding:8px 22px; margin:12px 0 4px; font-size:1.05rem}
-  @media (prefers-color-scheme: dark){ .income{background:#123626; color:#5fe3a1} }
-  .reward-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px;
-    max-width:760px; margin:20px auto 6px}
-  .reward-grid .card{min-height:210px}
-  .skip-btn{margin-top:18px; background:var(--panel); color:var(--ink); border:2px solid var(--line);
-    border-radius:999px; padding:12px 30px; font-weight:800; min-height:50px}
-  .skip-btn:hover{border-color:var(--green); color:var(--green)}
-  .rank{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:5rem; line-height:1; margin:10px 0 2px}
-  .rank.S{color:var(--gold)} .rank.A{color:var(--violet)} .rank.B{color:var(--cyan)} .rank.C{color:var(--muted)}
-  .score{font-size:1.3rem; font-weight:800}
-  .stats-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; max-width:720px; margin:22px auto}
-  .stats-grid .cell{background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:14px 10px}
-  .stats-grid .cell .v{font-size:1.35rem; font-weight:800; font-variant-numeric:tabular-nums}
-  .stats-grid .cell .k{color:var(--muted); font-size:.82rem; font-weight:700; margin-top:2px}
-  .result-text{background:var(--panel2); border:2px dashed var(--line); border-radius:14px; padding:14px 18px;
-    max-width:560px; margin:0 auto; line-height:1.8; font-size:.95rem; white-space:pre-line}
-  .btn-row{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:22px}
-  .primary-btn{border:0; border-radius:999px; padding:14px 40px; min-height:54px; color:#fff; font-weight:800;
-    font-size:1.1rem; background:linear-gradient(135deg,var(--violet),var(--coral));
-    box-shadow:0 10px 24px rgba(124,92,255,.38)}
-  .ghost-btn{background:var(--panel); color:var(--ink); border:2px solid var(--line); border-radius:999px;
-    padding:12px 28px; font-weight:800; min-height:54px}
+  /* ---------- reward screen (コンパクト料金プラン選択画面) ---------- */
+  .center-screen{text-align:center; padding:6px 0 8px}
+  .reward-head{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:6px}
+  .center-screen h2{font-size:clamp(1.2rem,4.5vw,1.7rem); font-weight:900; margin:0}
+  .income{display:inline-flex; align-items:center; gap:5px; background:var(--green-soft); color:var(--green);
+    border:1px solid color-mix(in srgb, var(--green) 40%, transparent);
+    font-weight:900; border-radius:999px; padding:4px 12px; font-size:.86rem; font-variant-numeric:tabular-nums}
+  .reward-carry{max-width:780px; margin:8px auto 0; text-align:left}
+  .reward-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;
+    max-width:780px; margin:12px auto 8px; align-items:stretch}
+  @media (max-width:680px){
+    .reward-grid{grid-template-columns:minmax(0,1fr); max-width:420px; gap:8px}
+  }
+  .reward-grid .card{min-height:106px}
+  .reward-foot{
+    max-width:420px; margin:10px auto 0; display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .tos-consent{
+    font-size:.72rem; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  .tos-consent label{display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-weight:600}
+  .tos-consent input{accent-color:var(--blue); width:14px; height:14px; margin:0}
+  .tos-consent .tos-warn{font-size:.7rem; color:var(--red); font-weight:700}
+  .skip-btn{background:var(--panel); color:var(--ink); border:1px solid var(--line);
+    border-radius:10px; padding:8px 20px; font-weight:800; font-size:.84rem; min-height:42px}
+  .skip-btn:hover{border-color:var(--green); color:var(--green); background:var(--green-soft)}
 
-  /* ---------- deck modal ---------- */
-  .modal-backdrop{position:fixed; inset:0; z-index:60; background:rgba(10,10,30,.55);
+  /* ---------- result screen (クレジットカード利用明細風・白紙固定) ---------- */
+  .result{border-radius:20px; padding:10px 4px 18px; position:relative}
+  .result.won{background:radial-gradient(closest-side at 50% 130px,rgba(5,150,105,.22),transparent)}
+  .result.lost{background:radial-gradient(closest-side at 50% 130px,rgba(220,38,38,.22),transparent)}
+  .statement{
+    max-width:440px; margin:0 auto; background:#ffffff; color:#0f172a;
+    border:1px solid #cbd5e1; border-radius:14px; overflow:hidden;
+    box-shadow:0 14px 36px rgba(15,23,42,.18); text-align:left;
+  }
+  .stmt-head{
+    background:#0f172a; color:#ffffff; padding:11px 15px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+  .stmt-head.won{background:#065f46}
+  .stmt-head.lost{background:#7f1d1d}
+  .stmt-brand{font-size:.7rem; font-weight:800; letter-spacing:.08em; opacity:.88; display:block}
+  .stmt-title{font-size:.96rem; font-weight:900; display:block; margin-top:1px}
+  .stmt-status{
+    font-size:.7rem; font-weight:900; padding:4px 9px; border-radius:6px;
+    background:#ffffff; color:#0f172a; white-space:nowrap;
+  }
+  .stmt-head.lost .stmt-status{color:#b91c1c; background:#fee2e2}
+  .stmt-head.won .stmt-status{color:#065f46; background:#d1fae5}
+
+  .stmt-banner{
+    padding:11px 15px 9px; border-bottom:1px solid #e2e8f0;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .stmt-verdict{flex:1; min-width:0}
+  .stmt-verdict h2{font-size:1.08rem; font-weight:900; color:#0f172a; margin:0 0 2px; line-height:1.3}
+  .stmt-verdict p{margin:0; font-size:.74rem; color:#475569; line-height:1.4}
+  .stamp{
+    display:inline-block; border:3px double #dc2626; color:#dc2626; border-radius:8px;
+    padding:4px 10px; transform:rotate(-7deg); font-size:1.02rem!important; font-weight:900;
+    line-height:1.15; white-space:nowrap; flex:0 0 auto; text-align:center;
+  }
+  .stamp.ok{border-color:#059669; color:#059669}
+
+  .stmt-total-box{
+    background:#fef2f2; border-bottom:2px solid #fecaca; padding:11px 15px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .stmt-total-box.safe{background:#ecfdf5; border-bottom-color:#a7f3d0}
+  .stmt-total-left .k{font-size:.72rem; font-weight:800; color:#7f1d1d; display:block}
+  .stmt-total-box.safe .stmt-total-left .k{color:#065f46}
+  .stmt-total-left .annual{
+    display:inline-block; margin-top:4px; font-size:.8rem; font-weight:900;
+    color:#0f172a; background:#ffffff; border:1px solid #fecaca; border-radius:6px; padding:2px 8px;
+    font-variant-numeric:tabular-nums;
+  }
+  .stmt-total-box.safe .stmt-total-left .annual{border-color:#a7f3d0}
+  .stmt-total-right{text-align:right}
+  .stmt-total-val{
+    font-size:clamp(1.7rem,7vw,2.1rem); font-weight:900; color:#dc2626;
+    line-height:1.05; font-variant-numeric:tabular-nums; letter-spacing:-.02em;
+  }
+  .stmt-total-box.safe .stmt-total-val{color:#059669}
+  .stmt-total-unit{font-size:.7rem; font-weight:700; color:#64748b}
+
+  .stmt-section-title{
+    padding:7px 15px 4px; font-size:.68rem; font-weight:800; color:#64748b;
+    letter-spacing:.05em; display:flex; justify-content:space-between; background:#f8fafc;
+    border-bottom:1px solid #e2e8f0;
+  }
+  .stmt-rows{padding:2px 15px 6px}
+  .stmt-row{
+    display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+    padding:5px 0; border-bottom:1px dashed #e2e8f0; font-size:.8rem;
+  }
+  .stmt-row:last-child{border-bottom:0}
+  .stmt-row .m-name{font-weight:700; color:#0f172a; min-width:0}
+  .stmt-row .m-tag{font-size:.64rem; font-weight:800; color:#dc2626; margin-left:4px}
+  .stmt-row .m-tag.muted{color:#64748b; font-weight:600}
+  .stmt-row .m-amt{font-weight:900; color:#dc2626; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .stmt-row .m-amt.free{color:#059669}
+  .stmt-empty{padding:8px 0; font-size:.76rem; color:#64748b; text-align:center}
+
+  .stats-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:#e2e8f0; border-top:1px solid #e2e8f0;
+  }
+  .stats-grid .cell{background:#ffffff; padding:7px 6px; text-align:center}
+  .stats-grid .cell .v{font-size:.94rem; font-weight:900; font-variant-numeric:tabular-nums; color:#0f172a}
+  .stats-grid .cell .k{color:#64748b; font-size:.62rem; font-weight:700; margin-top:2px}
+  .rank-inline{display:inline-block; font-weight:900; font-size:1.12rem; line-height:1}
+  .rank-inline.S{color:#d97706} .rank-inline.A{color:#1a6df0} .rank-inline.B{color:#0284c7} .rank-inline.C{color:#64748b}
+
+  .stmt-foot{
+    background:#f8fafc; border-top:1px solid #e2e8f0; padding:6px 15px;
+    display:flex; justify-content:space-between; font-size:.62rem; color:#94a3b8; font-family:var(--mono-font);
+  }
+
+  .result-actions{max-width:440px; margin:12px auto 0}
+  .btn-row{display:flex; gap:8px; justify-content:center; flex-wrap:wrap}
+  .primary-btn{border:0; border-radius:10px; padding:11px 22px; min-height:46px; color:#fff; font-weight:800;
+    font-size:.94rem; background:linear-gradient(180deg,#2578ff,var(--blue-d));
+    box-shadow:0 6px 16px rgba(26,109,240,.3)}
+  .x-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    text-decoration:none; border:0; border-radius:10px; padding:11px 18px; min-height:46px;
+    background:#0f172a; color:#fff; font-weight:800; font-size:.9rem;
+  }
+  .ghost-btn{background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px;
+    padding:9px 16px; font-weight:700; font-size:.86rem; min-height:44px}
+  .result-text{
+    background:var(--panel); border:1px dashed var(--line); border-radius:10px; padding:9px 12px;
+    max-width:440px; margin:10px auto 0; line-height:1.6; font-size:.76rem; white-space:pre-line;
+    text-align:left; color:var(--muted);
+  }
+
+  /* ---------- modals (デッキ一覧・詳細表示・解約引き止めモーダル) ---------- */
+  .modal-backdrop{position:fixed; inset:0; z-index:60; background:rgba(15,23,42,.62);
     display:flex; align-items:center; justify-content:center; padding:16px}
-  .modal-card{background:var(--panel); color:var(--ink); border-radius:20px; max-width:560px; width:100%;
-    max-height:84vh; overflow-y:auto; padding:20px; box-shadow:var(--shadow)}
-  .modal-card h3{font-size:1.2rem; margin-bottom:4px}
-  .modal-card .deck-meta{color:var(--muted); font-size:.9rem; margin-bottom:14px; line-height:1.7}
-  .deck-row{display:flex; align-items:center; gap:12px; padding:9px 4px; border-bottom:1px dashed var(--line)}
-  .deck-row .mono{width:38px; height:38px; border-radius:11px; color:#fff; font-weight:800;
+  .modal-card{background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:16px;
+    max-width:460px; width:100%; max-height:86vh; overflow-y:auto; padding:18px; box-shadow:var(--shadow-lg)}
+  .modal-card h3{font-size:1.05rem; margin-bottom:4px}
+  .modal-card .deck-meta{color:var(--muted); font-size:.82rem; margin-bottom:10px; line-height:1.5}
+  .deck-row{display:flex; align-items:center; gap:9px; padding:7px 4px; border-bottom:1px dashed var(--line)}
+  .deck-row .mono{width:30px; height:30px; border-radius:7px; color:#fff; font-weight:800;
     display:flex; align-items:center; justify-content:center; flex:0 0 auto}
-  .deck-row .mono.sub{background:var(--violet)} .deck-row .mono.act{background:var(--cyan)}
-  .deck-row .info{flex:1; line-height:1.4}
-  .deck-row .info .n{font-weight:800}
-  .deck-row .info .d{color:var(--muted); font-size:.83rem}
-  .deck-row .count{font-weight:800; color:var(--muted)}
-  .modal-close{margin-top:16px; width:100%}
+  .deck-row .mono svg{width:16px; height:16px}
+  .deck-row .mono.sub{background:var(--blue)} .deck-row .mono.act{background:#0284c7}
+  .deck-row .info{flex:1; line-height:1.35}
+  .deck-row .info .n{font-weight:800; font-size:.86rem}
+  .deck-row .info .d{color:var(--muted); font-size:.74rem}
+  .deck-row .count{font-weight:800; color:var(--muted); font-size:.84rem}
+  .modal-close{margin-top:14px; width:100%}
+
+  /* カード・敵の詳細モーダル */
+  .detail-head{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+  .detail-ico{width:38px; height:38px; border-radius:10px; background:var(--c,var(--blue)); color:#fff;
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto}
+  .detail-ico svg{width:22px; height:22px}
+  .detail-brand{font-size:.66rem; font-weight:800; color:var(--muted); letter-spacing:.04em; display:block}
+  .detail-price{font-size:1.35rem; font-weight:900; color:var(--ink); margin:6px 0 8px; font-variant-numeric:tabular-nums}
+  .detail-price small{font-size:.76rem; color:var(--muted); font-weight:700; margin-left:4px}
+  .detail-desc{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+    font-size:.86rem; line-height:1.6; color:var(--ink); margin-bottom:8px}
+  .detail-note{font-size:.72rem; color:var(--subtle); line-height:1.5; margin:0 0 12px}
+  .detail-actions{display:flex; gap:8px}
+  .detail-actions button{flex:1}
+
+  /* 解約引き止めモーダル（常時白地で本物のダークパターンUI感） */
+  .cancel-modal{
+    background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; border-radius:16px;
+    max-width:400px; width:100%; padding:18px 18px 14px; box-shadow:0 20px 50px rgba(15,23,42,.35);
+    text-align:center;
+  }
+  .cancel-step{
+    display:inline-block; font-size:.66rem; font-weight:800; color:#b45309; background:#fef3c7;
+    padding:2px 9px; border-radius:999px; margin-bottom:8px;
+  }
+  .cancel-modal h3{font-size:1.05rem; font-weight:900; color:#0f172a; line-height:1.35; margin-bottom:6px}
+  .cancel-modal p.warn-copy{font-size:.8rem; color:#475569; line-height:1.5; margin:0 0 10px}
+  .cancel-loss-box{
+    background:#fef2f2; border:1px solid #fecaca; border-radius:9px; padding:8px 10px;
+    text-align:left; font-size:.78rem; color:#7f1d1d; margin-bottom:12px; line-height:1.5;
+  }
+  .cancel-loss-box b{color:#991b1b}
+  .cancel-reasons{
+    display:flex; flex-direction:column; gap:5px; text-align:left; margin-bottom:12px;
+  }
+  .cancel-reasons label{
+    display:flex; align-items:center; gap:7px; padding:7px 9px; border:1px solid #e2e8f0;
+    border-radius:8px; font-size:.78rem; color:#1e293b; cursor:pointer; background:#f8fafc;
+  }
+  .cancel-reasons label.checked{border-color:#1a6df0; background:#eff6ff; font-weight:700}
+  .cancel-keep-btn{
+    width:100%; border:0; border-radius:10px; padding:13px 16px; min-height:50px;
+    background:linear-gradient(180deg,#2578ff,#0f56c9); color:#fff;
+    font-size:.98rem; font-weight:900; box-shadow:0 6px 18px rgba(26,109,240,.32);
+  }
+  .cancel-keep-btn:hover{filter:brightness(1.05)}
+  .cancel-tiny-wrap{margin-top:10px; padding-top:8px; border-top:1px solid #f1f5f9}
+  .cancel-tiny-link{
+    background:transparent; border:0; color:#94a3b8; font-size:.66rem; font-weight:500;
+    text-decoration:underline; padding:5px 8px; min-height:36px; line-height:1.35;
+  }
+  .cancel-tiny-link:hover{color:#dc2626}
 
   /* ---------- 演出（見た目だけ。ゲームの計算には影響しない） ---------- */
   button{touch-action:manipulation}
-  .icon-btn,.cancel-btn{min-height:44px}
-  .hpbar .ghost{position:absolute; inset:0 auto 0 0; background:#ffd166; border-radius:999px}
+  .icon-btn{min-height:38px}
+  .hpbar .ghost{position:absolute; inset:0 auto 0 0; background:#fbbf24; border-radius:999px}
   .hpbar .fill{position:relative; transition:none}
 
   #fx{position:fixed; inset:0; z-index:50; overflow:hidden; pointer-events:none; contain:strict}
   #fx > *{position:absolute}
-  .fx-num{font-weight:800; font-size:1.7rem; line-height:1; white-space:nowrap; font-variant-numeric:tabular-nums;
+  .fx-num{font-weight:900; font-size:1.7rem; line-height:1; white-space:nowrap; font-variant-numeric:tabular-nums;
     text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff,0 3px 0 #fff,0 -3px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff,0 6px 10px rgba(0,0,0,.35)}
-  .fx-num.dmg{color:#e8294b; font-size:2.5rem}
+  .fx-num.dmg{color:#dc2626; font-size:2.5rem}
   .fx-num.dmg.big{font-size:3.4rem}
-  .fx-num.heal{color:#0f8a53}
-  .fx-num.pill{font-size:1.15rem; color:#fff; text-shadow:none; padding:8px 14px; border-radius:999px;
-    border:2px solid #fff; box-shadow:0 6px 16px rgba(0,0,0,.35)}
-  .fx-num.pill.heal,.fx-num.pill.free{background:#0f7a4a}
-  .fx-num.pill.block{background:#0a7690}
-  .fx-num.pill.hurt{background:#c4213f; font-size:1.45rem}
-  .fx-num.pill.fee{background:#b02a48}
+  .fx-num.heal{color:#059669}
+  .fx-num.pill{font-size:1.05rem; color:#fff; text-shadow:none; padding:7px 14px; border-radius:999px;
+    border:2px solid #fff; box-shadow:0 6px 16px rgba(0,0,0,.32)}
+  .fx-num.pill.heal,.fx-num.pill.free{background:#059669}
+  .fx-num.pill.block{background:#0284c7}
+  .fx-num.pill.hurt{background:#dc2626; font-size:1.38rem}
+  .fx-num.pill.fee{background:#b91c1c}
   .fx-dot{border-radius:50%}
-  .fx-coin{width:24px; height:24px; border-radius:50%; background:#ffb703; border:2px solid #b87d00; color:#6b4700;
-    font-weight:800; font-size:.8rem; display:flex; align-items:center; justify-content:center}
-  .fx-ring{width:120px; height:120px; border-radius:50%; border:8px solid var(--c,#ff5a76)}
-  .fx-slash{width:190px; height:12px; border-radius:50%; background:linear-gradient(90deg,transparent,#fff 30%,#ffd166 60%,transparent);
-    box-shadow:0 0 14px #ff5a76}
+  .fx-coin{width:24px; height:24px; border-radius:50%; background:#f59e0b; border:2px solid #b45309; color:#fff;
+    font-weight:900; font-size:.8rem; display:flex; align-items:center; justify-content:center}
+  .fx-ring{width:120px; height:120px; border-radius:50%; border:8px solid var(--c,#dc2626)}
+  .fx-slash{width:190px; height:12px; border-radius:50%; background:linear-gradient(90deg,transparent,#fff 30%,#fde047 60%,transparent);
+    box-shadow:0 0 14px #dc2626}
   .fx-vig{inset:0}
   .fx-card{margin:0; will-change:transform}
-  .fx-bill{left:50%; top:44%; width:min(270px,76vw); background:#fffdf6; color:#23233f; padding:14px 18px 18px; text-align:center;
-    box-shadow:0 16px 40px rgba(0,0,0,.45); border-top:8px solid #ff5a76;
+  .fx-bill{left:50%; top:44%; width:min(284px,80vw); background:#ffffff; color:#0f172a; padding:14px 18px 20px; text-align:center;
+    box-shadow:0 18px 44px rgba(15,23,42,.42); border-top:7px solid #dc2626;
     clip-path:polygon(0 0,100% 0,100% 94%,95% 100%,90% 94%,85% 100%,80% 94%,75% 100%,70% 94%,65% 100%,60% 94%,55% 100%,50% 94%,45% 100%,40% 94%,35% 100%,30% 94%,25% 100%,20% 94%,15% 100%,10% 94%,5% 100%,0 94%)}
-  .fx-bill .t{font-weight:800; font-size:.95rem}
-  .fx-bill .a{font-weight:800; font-size:2.1rem; line-height:1.3; color:#c22e4a; font-variant-numeric:tabular-nums}
-  .fx-bill .h{font-weight:800; font-size:.9rem; color:#0f7a4a}
-  .fx-bill.free{border-top-color:#1fae6b}
-  .fx-bill.free .a{color:#0f7a4a}
-  .fx-banner{left:0; right:0; top:42%; padding:16px 12px; text-align:center; color:#fff; background:rgba(28,28,56,.9);
-    font-family:"Zen Maru Gothic","M PLUS Rounded 1c",sans-serif; font-weight:900}
-  .fx-banner .m{font-size:clamp(1.8rem,9vw,3.4rem); line-height:1.25}
-  .fx-banner .s{font-size:1rem}
-  .fx-banner.defeat{background:linear-gradient(90deg,transparent,rgba(196,33,63,.95) 20%,rgba(196,33,63,.95) 80%,transparent)}
-  .fx-banner.boss{padding:0; background:#1d0833}
-  .fx-banner.boss .in{padding:16px 12px 18px}
-  .fx-banner.boss .s{color:#ffd166}
-  .fx-banner.boss .tape{height:16px; background:repeating-linear-gradient(-45deg,#ffb703 0 14px,#1d0833 14px 28px)}
-  .fx-peek{left:14px; right:14px; margin:0 auto; max-width:420px; background:var(--panel); color:var(--ink); border:2px solid #ff5a76;
-    border-radius:14px; padding:8px 14px 10px; box-shadow:0 8px 20px rgba(0,0,0,.3); font-weight:800; font-size:.9rem}
+  .fx-bill .sub-k{font-size:.66rem; font-weight:800; color:#64748b; letter-spacing:.08em; margin-bottom:2px}
+  .fx-bill .t{font-weight:800; font-size:.9rem}
+  .fx-bill .a{font-weight:900; font-size:2.1rem; line-height:1.25; color:#dc2626; font-variant-numeric:tabular-nums}
+  .fx-bill .h{font-weight:800; font-size:.82rem; color:#059669; margin-top:2px}
+  .fx-bill.free{border-top-color:#059669}
+  .fx-bill.free .a{color:#059669}
+  .fx-banner{left:0; right:0; top:42%; padding:16px 12px; text-align:center; color:#fff; background:rgba(15,23,42,.92); font-weight:900}
+  .fx-banner .m{font-size:clamp(1.55rem,7.8vw,2.9rem); line-height:1.25}
+  .fx-banner .s{font-size:.92rem; margin-top:3px; opacity:.95}
+  .fx-banner.defeat{background:linear-gradient(90deg,transparent,rgba(185,28,28,.96) 15%,rgba(185,28,28,.96) 85%,transparent)}
+  .fx-banner.boss{padding:0; background:#ffffff; color:#0f172a; box-shadow:0 20px 50px rgba(0,0,0,.55)}
+  .fx-banner.boss .in{padding:16px 14px 18px}
+  .fx-banner.boss .s{color:#b91c1c; font-weight:900; font-size:.95rem}
+  .fx-banner.boss .m{color:#0f172a}
+  .fx-banner.boss .mail-from{font-family:var(--mono-font); font-size:.74rem; color:#64748b; margin-top:4px; font-weight:600}
+  .fx-banner.boss .tape{height:12px; background:repeating-linear-gradient(-45deg,#dc2626 0 12px,#991b1b 12px 24px)}
+  .fx-peek{left:14px; right:14px; margin:0 auto; max-width:420px; background:var(--panel); color:var(--ink); border:2px solid #dc2626;
+    border-radius:12px; padding:8px 14px 10px; box-shadow:0 8px 20px rgba(0,0,0,.3); font-weight:800; font-size:.86rem}
   .fx-peek .r{display:flex; justify-content:space-between; margin-bottom:5px}
-  .fx-peek .hpbar{height:14px; max-width:none}
+  .fx-peek .hpbar{height:12px; max-width:none}
 
-  .enemy-art.charged::before,.enemy-art.rage::before{content:""; position:absolute; inset:4%; border-radius:50%;
-    background:radial-gradient(circle,rgba(255,140,0,.75),transparent 68%); animation:fxAura .8s ease-in-out infinite alternate}
-  .enemy-art.rage::before{background:radial-gradient(circle,rgba(255,40,70,.7),transparent 68%)}
+  .enemy-art.charged::before,.enemy-art.rage::before{content:""; position:absolute; inset:-10%; border-radius:18px;
+    background:radial-gradient(circle,rgba(245,158,11,.55),transparent 70%); animation:fxAura .8s ease-in-out infinite alternate}
+  .enemy-art.rage::before{background:radial-gradient(circle,rgba(220,38,38,.55),transparent 70%)}
   .enemy-art svg{position:relative}
-  .enemy-art.guarded::after{content:""; position:absolute; inset:-2% 3%; border-radius:50%; border:5px solid var(--cyan);
-    background:rgba(14,165,198,.16)}
-  .enemy-art.charged::before,.enemy-art.rage::before{inset:-12%}
-  @keyframes fxAura{from{transform:scale(.85); opacity:.55}to{transform:scale(1.12); opacity:1}}
+  .enemy-art.guarded::after{content:""; position:absolute; inset:-4%; border-radius:14px; border:4px solid var(--cyan);
+    background:rgba(2,132,199,.14)}
+  @keyframes fxAura{from{transform:scale(.9); opacity:.55}to{transform:scale(1.08); opacity:1}}
   .enemy-art.enter{animation:fxEnter .45s cubic-bezier(.2,1.4,.4,1) both}
   .enemy-art.enter.boss{animation:fxBossIn .55s .35s cubic-bezier(.3,0,.3,1.2) both}
-  @keyframes fxEnter{from{transform:translateX(60px) scale(.6); opacity:0}}
-  @keyframes fxBossIn{from{transform:translateY(-140px) scale(2); opacity:0}}
+  @keyframes fxEnter{from{transform:translateX(56px) scale(.7); opacity:0}}
+  @keyframes fxBossIn{from{transform:translateY(-120px) scale(1.6); opacity:0}}
   .enemy-art.dead{animation:fxDead .56s .2s ease-in both}
   .enemy-art.dead svg{animation:none}
-  @keyframes fxDead{0%{filter:none}25%{transform:scale(1.18) rotate(-5deg); filter:brightness(3) saturate(0)}
-    100%{transform:scale(.05) rotate(35deg); opacity:0; filter:brightness(3) saturate(0)}}
+  @keyframes fxDead{0%{filter:none}25%{transform:scale(1.12) rotate(-4deg); filter:brightness(2.5) saturate(0)}
+    100%{transform:scale(.08) rotate(28deg); opacity:0; filter:brightness(2.5) saturate(0)}}
   .hand .card.deal{animation:fxDeal .26s ease-out backwards}
-  @keyframes fxDeal{from{transform:translateY(46px) scale(.8) rotate(5deg); opacity:0}}
+  @keyframes fxDeal{from{transform:translateY(42px) scale(.84) rotate(3deg); opacity:0}}
   .sub-chip.join{animation:fxJoin .42s .16s cubic-bezier(.2,1.6,.4,1) backwards}
   @keyframes fxJoin{from{transform:scale(.4); opacity:0}}
   .reward-grid.enter .card{animation:fxDeal .34s ease-out backwards}
   .reward-grid.enter .card:nth-child(2){animation-delay:.08s}
   .reward-grid.enter .card:nth-child(3){animation-delay:.16s}
 
-  .result{border-radius:26px; padding:24px 12px 26px; position:relative}
-  .result.won{background:radial-gradient(closest-side at 50% 150px,rgba(255,183,3,.5),transparent)}
-  .result.lost{background:radial-gradient(closest-side at 50% 150px,rgba(224,82,96,.42),transparent)}
-  .result-icon{width:150px; margin:0 auto 4px}
-  .result-icon svg{width:100%; height:auto; display:block}
-  .result.won .result-icon svg{transform:rotate(180deg); filter:grayscale(.7)}
-  .stamp{display:inline-block; border:6px double var(--red); color:var(--red); border-radius:12px; padding:2px 26px 6px;
-    transform:rotate(-7deg); font-size:clamp(2.6rem,13vw,4rem)!important; margin:14px 0 22px!important}
-  .result.enter .stamp,.result.enter .rank{animation:fxStamp .34s .1s cubic-bezier(.5,0,.8,.5) backwards}
-  .result.enter .rank{animation-delay:.42s}
-  @keyframes fxStamp{from{transform:scale(3.4) rotate(-14deg); opacity:0}}
+  .result.enter .stamp,.result.enter .rank-inline{animation:fxStamp .34s .1s cubic-bezier(.5,0,.8,.5) backwards}
+  .result.enter .rank-inline{animation-delay:.42s}
+  @keyframes fxStamp{from{transform:scale(3.2) rotate(-14deg); opacity:0}}
   .result.enter .cell{animation:fxRise .3s ease-out backwards}
-  .result.enter .cell:nth-child(1){animation-delay:.5s} .result.enter .cell:nth-child(2){animation-delay:.56s}
-  .result.enter .cell:nth-child(3){animation-delay:.62s} .result.enter .cell:nth-child(4){animation-delay:.68s}
-  .result.enter .cell:nth-child(5){animation-delay:.74s} .result.enter .cell:nth-child(6){animation-delay:.8s}
-  @keyframes fxRise{from{transform:translateY(18px); opacity:0}}
+  .result.enter .cell:nth-child(1){animation-delay:.45s} .result.enter .cell:nth-child(2){animation-delay:.5s}
+  .result.enter .cell:nth-child(3){animation-delay:.55s} .result.enter .cell:nth-child(4){animation-delay:.6s}
+  .result.enter .cell:nth-child(5){animation-delay:.65s} .result.enter .cell:nth-child(6){animation-delay:.7s}
+  @keyframes fxRise{from{transform:translateY(14px); opacity:0}}
 
-  /* ---------- スマホ: 敵と手札が同じ画面に入るように詰める ---------- */
+  /* ---------- スマホ: スクロールなしで主要情報（敵・契約中・手札・操作）が見える ---------- */
   @media (max-width:560px){
-    .wrap{padding-top:10px}
-    .statusbar{gap:6px 14px; padding:8px 12px; margin-bottom:10px}
+    .wrap{padding:6px 8px 72px}
+    .statusbar{gap:4px 10px; padding:6px 9px; margin-bottom:7px; border-radius:10px}
     .statusbar .spacer{flex-basis:100%; height:0}
-    .stat .label{font-size:.68rem}
-    .progress{gap:3px; flex-wrap:nowrap; margin-right:auto}
-    .pip{width:23px; height:23px; font-size:.75rem; border-width:2px}
-    .statusbar .icon-btn{padding:4px 9px; font-size:.8rem}
-    .statusbar .progress ~ .icon-btn{margin-left:-6px}
-    .stage{flex-direction:row; text-align:left; padding:12px; gap:10px}
-    .enemy-art{width:118px}
-    .enemy-info h2{font-size:1.25rem; margin:0 0 2px}
-    .enemy-info .line{font-size:.78rem; margin:0 0 6px}
-    .enemy-info .stage-label{font-size:.72rem}
-    .hpbar{height:16px}
-    .hptext{font-size:.88rem; margin-top:3px}
-    .intent{margin-top:6px; padding:5px 8px; font-size:.82rem; gap:6px}
-    .intent .tag{padding:2px 6px; font-size:.7rem; flex:0 0 auto}
-    .subs-panel{margin-top:10px; padding:10px 12px}
-    .subs-empty{font-size:.82rem; line-height:1.55; margin:4px 0 0}
-    .subs-list{gap:7px; margin-top:8px}
-    .hand-head{margin:12px 2px 8px}
-    .sub-chip{width:100%; padding:4px 5px 4px 8px; gap:8px}
-    .sub-chip .mono{width:30px; height:30px; font-size:.95rem}
-    .sub-chip .meta{flex:1; min-width:0}
-    .sub-chip .meta br{display:none}
-    .sub-chip .name{font-size:.88rem; margin-right:6px}
-    .sub-chip .desc{font-size:.76rem; margin-right:6px}
-    .sub-chip .fee{font-size:.8rem}
-    .cancel-btn{padding:4px 10px; font-size:.78rem}
-    .actionbar{display:grid; grid-template-columns:auto 1fr; gap:3px 10px; padding:8px 10px 8px 14px; margin-top:12px}
-    .turn-label,.energy{font-size:.8rem; white-space:nowrap}
-    .energy{gap:5px}
+    .stat .label{font-size:.6rem}
+    .stat .value{font-size:.98rem}
+    .progress{gap:3px; margin-right:auto}
+    .pip{width:20px; height:20px; font-size:.66rem; border-radius:5px}
+    .statusbar .icon-btn{padding:3px 7px; font-size:.72rem; min-height:30px}
+    .stage{border-radius:10px}
+    .stage-topbar{padding:4px 9px; font-size:.68rem}
+    .stage-body{padding:8px 9px; gap:9px}
+    .enemy-art{width:80px}
+    .enemy-head-row{margin-bottom:4px}
+    .enemy-info h2{font-size:1.05rem}
+    .hpbar{height:11px}
+    .hptext{font-size:.76rem; margin-top:2px}
+    .intent{margin-top:5px; padding:3px 7px; font-size:.72rem; gap:4px}
+    .intent .tag{padding:1px 5px; font-size:.62rem}
+    .subs-panel{margin-top:7px; padding:7px 9px; border-radius:10px}
+    .subs-panel h3{font-size:.76rem}
+    .subs-panel h3 .total{font-size:.78rem}
+    .subs-empty{font-size:.72rem; margin:3px 0 0}
+    .subs-list{grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-top:5px}
+    .sub-chip{padding:4px 6px}
+    .sub-chip .mono{width:17px; height:17px}
+    .sub-chip .mono svg{width:11px; height:11px}
+    .sub-chip .name{font-size:.72rem}
+    .sub-chip .fee{font-size:.7rem}
+    .sub-chip .desc{font-size:.64rem}
+    .hand-head{margin:7px 2px 4px}
+    .hand-head h3{font-size:.78rem}
+    .hand-head .piles{font-size:.68rem}
+    .card{min-height:86px; border-radius:9px}
+    .card .plan-top{padding:6px 5px 2px; gap:3px}
+    .card .cost{width:18px; height:18px; font-size:.7rem; border-radius:5px}
+    .card .logo-ico{width:16px; height:16px}
+    .card .logo-ico svg{width:10px; height:10px}
+    .card .cname{font-size:.72rem}
+    .card .card-q{width:18px; height:18px; font-size:.6rem}
+    .card .price-box{padding:1px 7px 4px}
+    .card .price-val{font-size:1.02rem}
+    .card .price-unit{font-size:.58rem}
+    .card .effect-line{padding:5px 7px 6px; font-size:.7rem}
+    .reward-grid{gap:7px; margin:8px auto 6px}
+    .reward-grid .card{min-height:84px}
+    .actionbar{display:grid; grid-template-columns:auto 1fr; gap:2px 8px; padding:6px 10px; margin-top:7px; border-radius:10px}
+    .turn-label,.energy{font-size:.74rem; white-space:nowrap}
+    .energy{gap:4px}
     .orbs{gap:3px}
-    .orb{width:18px; height:18px}
-    .end-btn{grid-area:1/2/3/3; justify-self:end; padding:12px 30px; font-size:1.05rem; white-space:nowrap}
+    .orb{width:15px; height:15px}
+    .end-btn{grid-area:1/2/3/3; justify-self:end; padding:8px 18px; min-height:40px; font-size:.88rem; white-space:nowrap}
+    .stmt-head{padding:10px 12px}
+    .stmt-title{font-size:.88rem; white-space:nowrap}
+    .stmt-status{font-size:.64rem; padding:3px 7px}
   }
 
   @media (max-width:380px){
-    .statusbar{gap:6px 8px; padding:8px 9px}
-    .pip{width:20px; height:20px; font-size:.68rem}
+    .statusbar{gap:4px 7px; padding:6px 8px}
+    .pip{width:18px; height:18px; font-size:.62rem}
     .progress{gap:2px}
-    .statusbar .icon-btn{padding:4px 6px; font-size:.74rem}
-    .statusbar .progress ~ .icon-btn{margin-left:-3px}
-    .end-btn{padding:12px 14px; font-size:.98rem}
-    .actionbar{gap:3px 6px; padding-left:10px}
-    .orb{width:15px; height:15px}
+    .statusbar .icon-btn{padding:3px 6px; font-size:.68rem}
+    .end-btn{padding:8px 14px; font-size:.84rem}
+    .orb{width:14px; height:14px}
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -441,55 +711,55 @@
 var DEFS = {
   compare:{name:"比較検討", icon:"比", type:"act", cost:1, rarity:"common", dmg:7,
     desc:"<b>7ダメージ</b>。"},
-  coupon:{name:"クーポン", icon:"券", type:"act", cost:1, rarity:"common", block:700,
-    desc:"ポイント<b>+700</b>（防御）。"},
-  freevideo:{name:"無料動画", icon:"映", type:"sub", cost:1, rarity:"common", fee:200, rec:{dmg:5},
+  coupon:{name:"クーポン", icon:"券", type:"act", cost:1, rarity:"common", block:550,
+    desc:"ポイント<b>+550</b>（防御）。"},
+  freevideo:{name:"無料動画", icon:"映", type:"sub", cost:1, rarity:"common", fee:100, rec:{dmg:5},
     desc:"契約時＆毎ターン：<b>5ダメージ</b>。"},
-  musiclite:{name:"音楽ライト", icon:"音", type:"sub", cost:1, rarity:"common", fee:200, rec:{block:400},
-    desc:"契約時＆毎ターン：ポイント<b>+400</b>。"},
-  kakeibo:{name:"家計簿チェック", icon:"家", type:"act", cost:0, rarity:"common", draw:1, block:300,
-    desc:"カードを<b>1枚</b>引く。ポイント<b>+300</b>。"},
+  musiclite:{name:"音楽ライト", icon:"音", type:"sub", cost:1, rarity:"common", fee:100, rec:{block:350},
+    desc:"契約時＆毎ターン：ポイント<b>+350</b>。"},
+  kakeibo:{name:"家計簿チェック", icon:"家", type:"act", cost:0, rarity:"common", draw:1, block:250,
+    desc:"カードを<b>1枚</b>引く。ポイント<b>+250</b>。"},
   /* --- 報酬プール --- */
-  video:{name:"動画見放題", icon:"映", type:"sub", cost:2, rarity:"rare", fee:400, rec:{dmg:10},
+  video:{name:"動画見放題", icon:"映", type:"sub", cost:2, rarity:"rare", fee:300, rec:{dmg:10},
     desc:"契約時＆毎ターン：<b>10ダメージ</b>。"},
-  musicpro:{name:"音楽プレミアム", icon:"音", type:"sub", cost:1, rarity:"common", fee:300, rec:{block:600},
-    desc:"契約時＆毎ターン：ポイント<b>+600</b>。"},
-  ebook:{name:"電子書籍読み放題", icon:"本", type:"sub", cost:1, rarity:"rare", fee:400, rec:{draw:1},
+  musicpro:{name:"音楽プレミアム", icon:"音", type:"sub", cost:1, rarity:"common", fee:200, rec:{block:450},
+    desc:"契約時＆毎ターン：ポイント<b>+450</b>。"},
+  ebook:{name:"電子書籍読み放題", icon:"本", type:"sub", cost:1, rarity:"rare", fee:200, rec:{draw:1},
     desc:"契約時＆毎ターン：カードを<b>1枚</b>引く。"},
-  cloud:{name:"クラウド保存", icon:"雲", type:"sub", cost:1, rarity:"common", fee:300, rec:{block:500, heal:300},
-    desc:"契約時＆毎ターン：ポイント<b>+500</b>、残高<b>+300円</b>。"},
-  ai:{name:"AIアシスタント", icon:"知", type:"sub", cost:2, rarity:"rare", fee:600, rec:{dmg:8, draw:1},
-    desc:"契約時＆毎ターン：<b>8ダメージ</b>、カードを<b>1枚</b>引く。"},
-  gamepass:{name:"ゲームパス", icon:"遊", type:"sub", cost:2, rarity:"rare", fee:600, rec:{dmg:12},
+  cloud:{name:"クラウド保存", icon:"雲", type:"sub", cost:1, rarity:"common", fee:200, rec:{block:400, heal:200},
+    desc:"契約時＆毎ターン：ポイント<b>+400</b>、残高<b>+200円</b>。"},
+  ai:{name:"AIアシスタント", icon:"知", type:"sub", cost:2, rarity:"rare", fee:300, rec:{dmg:9, draw:1},
+    desc:"契約時＆毎ターン：<b>9ダメージ</b>、カードを<b>1枚</b>引く。"},
+  gamepass:{name:"ゲームパス", icon:"遊", type:"sub", cost:2, rarity:"rare", fee:300, rec:{dmg:12},
     desc:"契約時＆毎ターン：<b>12ダメージ</b>。"},
-  gym:{name:"ジム通い放題", icon:"筋", type:"sub", cost:1, rarity:"common", fee:500, rec:{dmg:6, block:300},
+  gym:{name:"ジム通い放題", icon:"筋", type:"sub", cost:1, rarity:"common", fee:200, rec:{dmg:6, block:300},
     desc:"契約時＆毎ターン：<b>6ダメージ</b>、ポイント<b>+300</b>。"},
-  meal:{name:"食材宅配", icon:"宅", type:"sub", cost:1, rarity:"common", fee:400, rec:{heal:800},
-    desc:"契約時＆毎ターン：残高<b>+800円</b>（キャッシュバック）。"},
-  english:{name:"オンライン英会話", icon:"英", type:"sub", cost:1, rarity:"common", fee:400, rec:{dmg:7},
+  meal:{name:"食材宅配", icon:"宅", type:"sub", cost:1, rarity:"common", fee:300, rec:{heal:400, block:300},
+    desc:"契約時＆毎ターン：残高<b>+400円</b>、ポイント<b>+300</b>。"},
+  english:{name:"オンライン英会話", icon:"英", type:"sub", cost:1, rarity:"common", fee:200, rec:{dmg:7},
     desc:"契約時＆毎ターン：<b>7ダメージ</b>。"},
-  premium:{name:"プレミアム会員", icon:"会", type:"sub", cost:1, rarity:"common", fee:200, rec:{block:500},
-    desc:"契約時＆毎ターン：ポイント<b>+500</b>。送料無料。"},
-  fortune:{name:"占いアプリ", icon:"占", type:"sub", cost:0, rarity:"common", fee:300, rec:{draw:1},
+  premium:{name:"プレミアム会員", icon:"会", type:"sub", cost:1, rarity:"common", fee:100, rec:{block:400},
+    desc:"契約時＆毎ターン：ポイント<b>+400</b>。送料無料。"},
+  fortune:{name:"占いアプリ", icon:"占", type:"sub", cost:0, rarity:"common", fee:200, rec:{draw:1},
     desc:"契約時＆毎ターン：カードを<b>1枚</b>引く。契約コスト0。"},
-  vpn:{name:"VPN", icon:"盾", type:"sub", cost:1, rarity:"common", fee:400, rec:{block:800},
-    desc:"契約時＆毎ターン：ポイント<b>+800</b>。"},
-  trial:{name:"無料トライアル", icon:"試", type:"sub", cost:1, rarity:"rare", fee:800, trial:2, rec:{dmg:9},
-    desc:"契約時＆毎ターン：<b>9ダメージ</b>。最初の2回請求は<b>0円</b>、その後月額800円。"},
-  allinone:{name:"オールインワンプラン", icon:"全", type:"sub", cost:3, rarity:"epic", fee:1000, rec:{dmg:15, block:800, draw:1},
-    desc:"契約時＆毎ターン：<b>15ダメージ</b>、ポイント<b>+800</b>、カードを<b>1枚</b>引く。"},
-  fanclub:{name:"ファンクラブ", icon:"応", type:"sub", cost:1, rarity:"common", fee:400, rec:{dmg:5, heal:500},
-    desc:"契約時＆毎ターン：<b>5ダメージ</b>、残高<b>+500円</b>。"},
-  lump:{name:"一括払い", icon:"払", type:"act", cost:2, rarity:"rare", dmg:20, selfCost:1000,
-    desc:"<b>20ダメージ</b>。残高<b>-1,000円</b>。"},
+  vpn:{name:"VPN", icon:"盾", type:"sub", cost:1, rarity:"common", fee:200, rec:{block:550},
+    desc:"契約時＆毎ターン：ポイント<b>+550</b>。"},
+  trial:{name:"無料トライアル", icon:"試", type:"sub", cost:1, rarity:"rare", fee:500, trial:2, rec:{dmg:10},
+    desc:"契約時＆毎ターン：<b>10ダメージ</b>。最初の2回請求は<b>0円</b>、その後月額500円。"},
+  allinone:{name:"オールインワン", icon:"全", type:"sub", cost:3, rarity:"epic", fee:600, rec:{dmg:15, block:600, draw:1},
+    desc:"契約時＆毎ターン：<b>15ダメージ</b>、ポイント<b>+600</b>、カードを<b>1枚</b>引く。"},
+  fanclub:{name:"ファンクラブ", icon:"応", type:"sub", cost:1, rarity:"common", fee:200, rec:{dmg:6, heal:200},
+    desc:"契約時＆毎ターン：<b>6ダメージ</b>、残高<b>+200円</b>。"},
+  lump:{name:"一括払い", icon:"払", type:"act", cost:2, rarity:"rare", dmg:22, selfCost:1000,
+    desc:"<b>22ダメージ</b>。残高<b>-1,000円</b>。"},
   synergy:{name:"契約パワー", icon:"力", type:"act", cost:1, rarity:"common", special:"synergyDmg",
     desc:"契約中のサブスク1つにつき<b>7ダメージ</b>。"},
-  campaign:{name:"キャンペーン応募", icon:"当", type:"act", cost:0, rarity:"rare", heal:1500, draw:1, exhaust:true,
-    desc:"残高<b>+1,500円</b>、カードを<b>1枚</b>引く。このバトル中1回だけ。"},
-  halffee:{name:"請求半額クーポン", icon:"半", type:"act", cost:1, rarity:"common", block:500, special:"halfFee",
-    desc:"次回の月額請求が<b>半額</b>になる。ポイント<b>+500</b>。"},
+  campaign:{name:"キャンペーン応募", icon:"当", type:"act", cost:0, rarity:"rare", heal:1400, draw:1, exhaust:true,
+    desc:"残高<b>+1,400円</b>、カードを<b>1枚</b>引く。このバトル中1回だけ。"},
+  halffee:{name:"請求半額クーポン", icon:"半", type:"act", cost:1, rarity:"common", block:450, special:"halfFee",
+    desc:"次回の月額請求が<b>半額</b>になる。ポイント<b>+450</b>。"},
   pointday:{name:"ポイント倍デー", icon:"倍", type:"act", cost:1, rarity:"common", special:"blockPerSub",
-    desc:"ポイント<b>+400</b>。契約中のサブスク1つにつき追加で<b>+500</b>。"}
+    desc:"ポイント<b>+350</b>。契約中のサブスク1つにつき追加で<b>+350</b>。"}
 };
 var STARTER = ["compare","compare","compare","compare","coupon","coupon","coupon","freevideo","musiclite","kakeibo"];
 var POOL = ["video","musicpro","ebook","cloud","ai","gamepass","gym","meal","english","premium",
@@ -499,25 +769,25 @@ var POOL = ["video","musicpro","ebook","cloud","ai","gamepass","gym","meal","eng
 var ENEMIES = [
   {name:"退屈スライム", art:"slime", color:"#35c48d", hp:44, reward:2600,
    line:"「ひまな時間を、全部もらうよ…」",
-   pattern:[{type:"atk",v:600},{type:"atk",v:400},{type:"atk",v:700}]},
-  {name:"作業の山", art:"mountain", color:"#e08a3c", hp:60, reward:2800,
+   pattern:[{type:"atk",v:1400},{type:"atk",v:1100},{type:"atk",v:1600}]},
+  {name:"作業の山", art:"mountain", color:"#e08a3c", hp:58, reward:2800,
    line:"「締切は、待ってくれない。」",
-   pattern:[{type:"atk",v:700},{type:"charge"},{type:"atk",v:1400},{type:"atk",v:700}]},
+   pattern:[{type:"atk",v:1600},{type:"charge"},{type:"atk",v:3100},{type:"atk",v:1600}]},
   {name:"運動不足ゴーレム", art:"golem", color:"#9a8a76", hp:72, reward:3000,
    line:"「明日やる、を繰り返すのだ。」",
-   pattern:[{type:"atk",v:800},{type:"debuff"},{type:"atk",v:1000},{type:"guard",v:12}]},
-  {name:"データ消失バグ", art:"bug", color:"#e05260", hp:88, reward:3200,
+   pattern:[{type:"atk",v:1900},{type:"debuff"},{type:"atk",v:2200},{type:"guard",v:14}]},
+  {name:"データ消失バグ", art:"bug", color:"#e05260", hp:86, reward:3200,
    line:"「保存してないデータは、消える。」",
-   pattern:[{type:"atk",v:800},{type:"hike"},{type:"atk",v:1100}]},
-  {name:"孤独な夜", art:"moon", color:"#5a6fd6", hp:102, reward:3400,
+   pattern:[{type:"atk",v:2000},{type:"hike"},{type:"atk",v:2500}]},
+  {name:"孤独な夜", art:"moon", color:"#5a6fd6", hp:100, reward:3400,
    line:"「静かな夜が、長く続く…」",
-   pattern:[{type:"atk",v:1000},{type:"drain",v:700,heal:14},{type:"atk",v:1200}]},
-  {name:"値上げ大魔王", art:"demon", color:"#9333ea", hp:145, reward:0, boss:true,
+   pattern:[{type:"atk",v:2300},{type:"drain",v:1900,heal:14},{type:"atk",v:2800}]},
+  {name:"値上げ大魔王", art:"demon", color:"#9333ea", hp:170, reward:0, boss:true,
    line:"「すべての月額を、値上げしてやろう。」",
-   pattern:[{type:"atk",v:1200},{type:"hike"},{type:"atk",v:1500},{type:"charge"},{type:"atk",v:2200}]}
+   pattern:[{type:"atk",v:3100},{type:"hike"},{type:"atk",v:4000},{type:"charge"},{type:"atk",v:5300}]}
 ];
 
-var MAX_BALANCE = 24000;
+var MAX_BALANCE = 26000;
 var uidSeq = 1;
 function makeCard(defId){ return {uid:uidSeq++, defId:defId}; }
 function yen(n){ return "¥" + Math.round(n).toLocaleString("ja-JP"); }
@@ -553,7 +823,7 @@ var G = null;
 function newGame(){
   uidSeq = 1;
   G = {
-    screen:"title", sound:true, animating:false, showDeck:false,
+    screen:"title", sound:true, animating:false, showDeck:false, cancelModal:null, detailModal:null, tosWarn:false,
     balance:15000, block:0, energy:3, maxEnergy:3,
     deck:[], drawPile:[], hand:[], discard:[], active:[],
     stage:0, turn:1, enemy:null, enemyHp:0, enemyBlock:0, intentIdx:0,
@@ -581,10 +851,18 @@ function activeFeeTotal(){
 function recSummary(rec){
   var parts=[];
   if(rec.dmg) parts.push(rec.dmg+"ダメージ");
-  if(rec.block) parts.push("ポイント+"+rec.block);
+  if(rec.block) parts.push("防御+"+rec.block);
   if(rec.heal) parts.push("残高+"+rec.heal+"円");
   if(rec.draw) parts.push("1枚ドロー");
   return parts.join(" / ");
+}
+function recShort(rec){
+  var parts=[];
+  if(rec.dmg) parts.push(rec.dmg+"ダメ");
+  if(rec.block) parts.push("防+"+rec.block);
+  if(rec.heal) parts.push("+"+yen(rec.heal));
+  if(rec.draw) parts.push("1引");
+  return parts.join("・");
 }
 
 /* ================= 演出 =================
@@ -764,47 +1042,48 @@ var FX = (function(){
       if(d.absorbed){ ring(p, "#0ea5c6", 1.4); num(p, "バリア -"+d.absorbed, "pill block", 0, 38); }
       peek();
     },
-    enrage:function(){ later(260, function(){ banner('<div class="m">怒り状態！</div><div class="s">敵の攻撃 +¥200</div>', "defeat", 850); vignette("rgba(196,33,63,.8)", .8); }); },
-    block:function(d){ num(under(P), "ポイント+"+d.n, "pill block"); pulse(P, "#0ea5c6"); },
-    heal:function(d){ num(under(B, 14), "+"+yen(d.n), "pill heal"); pulse(B, "#1fae6b"); burst(under(B), ["#1fae6b","#8ff0be"], 6, 46, 10); },
+    enrage:function(){ later(260, function(){ banner('<div class="m">【重要】緊急価格改定</div><div class="s">諸般の事情により敵の請求 +¥500</div>', "defeat", 850); vignette("rgba(185,28,28,.8)", .8); }); },
+    block:function(d){ num(under(P), "ポイント+"+d.n, "pill block"); pulse(P, "#0284c7"); },
+    heal:function(d){ num(under(B, 14), "+"+yen(d.n), "pill heal"); pulse(B, "#059669"); burst(under(B), ["#059669","#6ee7b7"], 6, 46, 10); },
     pay:function(d){ num(under(B, 14), "-"+yen(d.n), "pill hurt"); shake(".statusbar", 5); },
-    half:function(){ num(pos(".subs-panel"), "次回の請求 半額！", "pill free"); },
-    miss:function(){ num(pos(E), "効果なし…", "pill fee"); },
+    half:function(){ num(pos(".subs-panel"), "次回請求 半額適用！", "pill free"); },
+    miss:function(){ num(pos(E), "対象契約なし…", "pill fee"); },
     contract:function(d){
       var s = '[data-chip="'+d.uid+'"]';
-      num(pos(s), "契約成立！", "pill free", 0, -8); ring(pos(s), "#7c5cff", 1.5); burst(pos(s), ["#7c5cff","#ffb703"], 8, 80, 11);
+      num(pos(s), "ご契約成立！", "pill free", 0, -8); ring(pos(s), "#1a6df0", 1.5); burst(pos(s), ["#1a6df0","#f59e0b"], 8, 80, 11);
     },
-    recur:function(d){ pulse('[data-chip="'+d.uid+'"]', "#7c5cff"); },
+    recur:function(d){ pulse('[data-chip="'+d.uid+'"]', "#1a6df0"); },
     attack:function(d){
       if(!calm()) anim($(E), [{transform:"none"},{transform:"translateY(-10px) scale(.94)", offset:.3},{transform:"translateY(26px) scale(1.28)", offset:.55},{transform:"none"}], {duration:420});
       peek();
       later(calm() ? 0 : 190, function(){
-        if(d.absorbed){ ring(pos(P), "#0ea5c6", 1.5); num(under(P, 24), (d.dealt ? "ガード " : "完全ガード！ ")+yen(d.absorbed), "pill block", 0, d.dealt ? 46 : 0); }
+        if(d.absorbed){ ring(pos(P), "#0284c7", 1.5); num(under(P, 24), (d.dealt ? "ポイント充当 " : "全額ポイント払！ ")+yen(d.absorbed), "pill block", 0, d.dealt ? 46 : 0); }
         if(d.dealt){
           var heavy = d.dealt >= 1400;
-          vignette("rgba(224,30,60,.85)", heavy ? 1 : .7);
+          vignette("rgba(220,38,38,.85)", heavy ? 1 : .7);
           shake(".statusbar", heavy ? 12 : 7); shake(".stage", heavy ? 14 : 8);
-          num(under(B, 14), "-"+yen(d.dealt), "pill hurt"); burst(pos(B), ["#ff5a76","#e05260"], heavy ? 14 : 8, 80, 11);
-        }else vignette("rgba(14,165,198,.7)", .6);
+          num(under(B, 14), "-"+yen(d.dealt), "pill hurt"); burst(pos(B), ["#dc2626","#ef4444"], heavy ? 14 : 8, 80, 11);
+        }else vignette("rgba(2,132,199,.7)", .6);
       });
     },
-    enemyHeal:function(d){ num(pos(E), "HP+"+d.n, "heal", 0, -20); burst(pos(E), ["#1fae6b","#8ff0be"], 8, 80, 12); },
-    charge:function(){ num(pos(E), "力をためた！", "pill fee"); ring(pos(E), "#ff8c00", 1.7); later(160, function(){ ring(pos(E), "#ff8c00", 1.3); }); },
-    guard:function(d){ num(pos(E), "バリア+"+d.n, "pill block"); ring(pos(E), "#0ea5c6", 1.5); },
-    sleepy:function(){ num(pos(E), "眠気… 次の手札-1", "pill fee"); vignette("rgba(60,50,140,.85)", .8); },
+    enemyHeal:function(d){ num(pos(E), "HP+"+d.n, "heal", 0, -20); burst(pos(E), ["#059669","#6ee7b7"], 8, 80, 12); },
+    charge:function(){ num(pos(E), "メンテ中…次回高額請求", "pill fee"); ring(pos(E), "#f59e0b", 1.7); later(160, function(){ ring(pos(E), "#f59e0b", 1.3); }); },
+    guard:function(d){ num(pos(E), "利用規約バリア +"+d.n, "pill block"); ring(pos(E), "#0284c7", 1.5); },
+    sleepy:function(){ num(pos(E), "通知疲れ… 次の手札-1", "pill fee"); vignette("rgba(30,41,59,.85)", .8); },
     hike:function(){
-      banner('<div class="m">値上げ！</div><div class="s">契約中の月額が各+100円</div>', "defeat", 700);
-      G.active.forEach(function(s,i){ later(Math.min(i*50,300), function(){ pulse('[data-chip="'+s.uid+'"]', "#ff5a76"); }); });
+      banner('<div class="m">【重要】料金改定</div><div class="s">諸般の事情により契約中の月額が各+¥100</div>', "defeat", 700);
+      G.active.forEach(function(s,i){ later(Math.min(i*50,300), function(){ pulse('[data-chip="'+s.uid+'"]', "#dc2626"); }); });
     },
     bill:function(d){
       var free = d.charged === 0, n = add("fx-bill" + (free ? " free" : ""),
-        '<div class="t">月額請求（契約'+d.items.length+'件）</div><div class="a">'+(free ? "¥0" : "-"+yen(d.charged))+'</div>'
-        + (free ? '<div class="h">無料期間中</div>' : d.half ? '<div class="h">半額クーポン適用！</div>' : ''));
+        '<div class="sub-k">AUTO-RENEWAL BILLING</div>'
+        + '<div class="t">自動更新・月額引き落とし（'+d.items.length+'件）</div><div class="a">'+(free ? "¥0" : "-"+yen(d.charged))+'</div>'
+        + (free ? '<div class="h">無料トライアル期間中</div>' : d.half ? '<div class="h">半額クーポン適用済！</div>' : ''));
       var c = "translate(-50%,-50%) ";
       animOut(n, calm() ? [{transform:c, opacity:1},{transform:c, opacity:1, offset:.85},{transform:c, opacity:0}]
         : [{transform:c+"translateY(-90px) rotate(5deg)", opacity:0},{transform:c+"rotate(-2deg)", opacity:1, offset:.2},
            {transform:c+"rotate(-2deg)", opacity:1, offset:.75},{transform:c+"translateY(50px) rotate(-4deg)", opacity:0}], {duration:860, easing:"ease-out"});
-      d.items.forEach(function(s){ pulse('[data-chip="'+s.uid+'"]', s.fee ? "#ff5a76" : "#1fae6b"); });
+      d.items.forEach(function(s){ pulse('[data-chip="'+s.uid+'"]', s.fee ? "#dc2626" : "#059669"); });
       if(!free){
         num(under(B, 14), "-"+yen(d.charged), "pill fee"); shake(".statusbar", 5);
         coins(pos(B), {x:innerWidth/2, y:innerHeight*.44}, Math.min(10, 3+Math.floor(d.charged/300)));
@@ -812,16 +1091,16 @@ var FX = (function(){
     },
     defeat:function(d){
       later(calm() ? 0 : 200, function(){
-        var p = pos(E), c = [G.enemy.color,"#ffb703","#fff","#ff5a76"];
-        burst(p, c, d.boss ? 34 : 22, d.boss ? 230 : 160, 20); ring(p, "#ffb703", d.boss ? 3.4 : 2.2);
-        if(d.boss) later(180, function(){ burst(pos(E), c, 24, 260, 20); ring(pos(E), "#ff5a76", 4); });
+        var p = pos(E), c = [G.enemy.color,"#f59e0b","#fff","#dc2626"];
+        burst(p, c, d.boss ? 34 : 22, d.boss ? 230 : 160, 20); ring(p, "#f59e0b", d.boss ? 3.4 : 2.2);
+        if(d.boss) later(180, function(){ burst(pos(E), c, 24, 260, 20); ring(pos(E), "#dc2626", 4); });
         shake(".stage", d.boss ? 16 : 9);
-        banner('<div class="m">'+(d.boss ? "大魔王 撃破！" : "撃破！")+'</div>', "defeat", 620);
+        banner('<div class="m">'+(d.boss ? "値上げ大魔王を論破！" : "請求を撃退！")+'</div>', "defeat", 620);
       });
     },
     boss:function(d){
-      banner('<div class="tape"></div><div class="in"><div class="s">最終ボス</div><div class="m">'+d.name+'</div></div><div class="tape"></div>', "boss", 1250);
-      later(calm() ? 0 : 780, function(){ shake(".stage", 15, 420); ring(pos(E), "#9333ea", 3); burst(pos(E), ["#9333ea","#ffb703"], 16, 150, 16); });
+      banner('<div class="tape"></div><div class="in"><div class="s">【重要】料金改定のお知らせを受信</div><div class="m">'+d.name+'</div><div class="mail-from">From: billing-noreply@neage-daimaou.example</div></div><div class="tape"></div>', "boss", 1350);
+      later(calm() ? 0 : 780, function(){ shake(".stage", 15, 420); ring(pos(E), "#dc2626", 3); burst(pos(E), ["#dc2626","#f59e0b"], 16, 150, 16); });
     },
     income:function(d){ later(120, function(){ var p = pos(".income"); if(p){ coins({x:p.x, y:p.y+70}, pos(B), 8); num(under(B, 20), "+"+yen(d.n), "pill heal"); } }); }
   };
@@ -909,142 +1188,323 @@ var FX = (function(){
 })();
 document.addEventListener("pointerdown", function(){ FX.skip(); });
 
-/* ================= 敵アート (SVG) ================= */
-function enemySVG(art, color){
-  var eyes = '<circle cx="82" cy="86" r="7" fill="#23233f"/><circle cx="118" cy="86" r="7" fill="#23233f"/>'
-    + '<circle cx="84.5" cy="83.5" r="2.4" fill="#fff"/><circle cx="120.5" cy="83.5" r="2.4" fill="#fff"/>';
-  var mouth = '<path d="M88 104 Q100 113 112 104" stroke="#23233f" stroke-width="4" fill="none" stroke-linecap="round"/>';
-  var body = "";
-  if(art==="slime"){
-    body = '<path d="M30 138 Q22 70 100 46 Q178 70 170 138 Q100 152 30 138 Z" fill="'+color+'"/>'
-      + '<ellipse cx="70" cy="72" rx="20" ry="11" fill="#ffffff" opacity=".45" transform="rotate(-18 70 72)"/>'
-      + '<path d="M100 46 Q104 30 118 26" stroke="'+color+'" stroke-width="7" fill="none" stroke-linecap="round"/>'
-      + '<circle cx="121" cy="25" r="8" fill="#ffb703"/>' + eyes + mouth
-      + '<circle cx="62" cy="102" r="8" fill="#ff9db0" opacity=".8"/><circle cx="138" cy="102" r="8" fill="#ff9db0" opacity=".8"/>';
-  }else if(art==="mountain"){
-    body = '<polygon points="100,18 178,142 22,142" fill="'+color+'"/>'
-      + '<polygon points="100,18 128,64 112,56 100,68 87,55 73,63" fill="#fff"/>'
-      + '<rect x="34" y="118" width="34" height="24" rx="3" fill="#fff" transform="rotate(-8 51 130)"/>'
-      + '<rect x="134" y="116" width="34" height="24" rx="3" fill="#ffe9c9" transform="rotate(9 151 128)"/>'
-      + '<line x1="100" y1="18" x2="100" y2="2" stroke="#8a5a2a" stroke-width="4"/>'
-      + '<polygon points="100,2 122,8 100,15" fill="#ff5a76"/>' + eyes
-      + '<path d="M88 106 Q100 99 112 106" stroke="#23233f" stroke-width="4" fill="none" stroke-linecap="round"/>';
-  }else if(art==="golem"){
-    body = '<rect x="18" y="78" width="30" height="58" rx="14" fill="'+color+'"/>'
-      + '<rect x="152" y="78" width="30" height="58" rx="14" fill="'+color+'"/>'
-      + '<rect x="48" y="34" width="104" height="108" rx="26" fill="'+color+'"/>'
-      + '<ellipse cx="100" cy="112" rx="30" ry="24" fill="#ffffff" opacity=".35"/>'
-      + '<path d="M66 78 Q76 84 86 78 M114 78 Q124 84 134 78" stroke="#23233f" stroke-width="5" fill="none" stroke-linecap="round"/>'
-      + '<ellipse cx="100" cy="94" rx="9" ry="6" fill="#23233f"/>'
-      + '<text x="152" y="40" font-size="26" font-weight="800" fill="#7c5cff">Z</text>'
-      + '<text x="170" y="22" font-size="19" font-weight="800" fill="#7c5cff">z</text>';
-  }else if(art==="bug"){
-    body = '<path d="M52 96 L24 82 M50 116 L20 116 M56 134 L30 148 M148 96 L176 82 M150 116 L180 116 M144 134 L170 148" stroke="#7a2430" stroke-width="7" stroke-linecap="round"/>'
-      + '<ellipse cx="100" cy="104" rx="56" ry="46" fill="'+color+'"/>'
-      + '<path d="M100 60 L100 148" stroke="#7a2430" stroke-width="5"/>'
-      + '<circle cx="76" cy="92" r="10" fill="#7a2430" opacity=".55"/><circle cx="126" cy="122" r="12" fill="#7a2430" opacity=".55"/>'
-      + '<path d="M84 62 Q70 38 52 34 M116 62 Q130 38 148 34" stroke="#7a2430" stroke-width="6" fill="none" stroke-linecap="round"/>'
-      + '<circle cx="50" cy="33" r="8" fill="#ffb703"/><circle cx="150" cy="33" r="8" fill="#ffb703"/>'
-      + '<path d="M72 80 L88 94 M88 80 L72 94 M112 80 L128 94 M128 80 L112 94" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'
-      + '<path d="M86 128 Q100 120 114 128" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>';
-  }else if(art==="moon"){
-    body = '<path d="M128 14 A72 72 0 1 0 128 146 A56 56 0 1 1 128 14 Z" fill="'+color+'"/>'
-      + '<polygon points="158,36 163,50 178,50 166,59 170,74 158,65 146,74 150,59 138,50 153,50" fill="#ffb703"/>'
-      + '<polygon points="176,96 180,106 190,106 182,112 185,122 176,116 167,122 170,112 162,106 172,106" fill="#ffe29a"/>'
-      + '<path d="M58 78 Q67 84 76 78 M58 108 Q67 102 76 108" stroke="#23233f" stroke-width="5" fill="none" stroke-linecap="round"/>'
-      + '<circle cx="50" cy="94" r="7" fill="#aab8ff"/>';
-  }else{ /* demon */
-    body = '<path d="M52 52 Q30 18 52 6 Q66 30 74 44 Z" fill="#4a1d7a"/>'
-      + '<path d="M148 52 Q170 18 148 6 Q134 30 126 44 Z" fill="#4a1d7a"/>'
-      + '<circle cx="100" cy="92" r="58" fill="'+color+'"/>'
-      + '<polygon points="72,44 82,26 94,42 106,24 118,42 130,28 130,48 72,48" fill="#ffb703"/>'
-      + '<path d="M62 80 L90 90 M138 80 L110 90" stroke="#2a0a45" stroke-width="7" stroke-linecap="round"/>'
-      + '<circle cx="78" cy="96" r="7" fill="#ffe29a"/><circle cx="122" cy="96" r="7" fill="#ffe29a"/>'
-      + '<path d="M70 120 Q100 140 130 120 Q100 130 70 120 Z" fill="#2a0a45"/>'
-      + '<polygon points="82,124 88,124 85,134" fill="#fff"/><polygon points="112,124 118,124 115,134" fill="#fff"/>'
-      + '<text x="88" y="78" font-size="24" font-weight="900" fill="#ffe29a">¥</text>';
+/* ================= リアルUI用メタデータ（カードは1行効果中心・詳細はタップで表示） ================= */
+var CARD_UI = {
+  compare:{brand:"PRICE CHECK", color:"#0284c7", ico:"search",
+    short:"<b>7</b>ダメージ", note:"※比較だけで3時間溶けることがあります"},
+  coupon:{brand:"DISCOUNT", color:"#0891b2", ico:"ticket",
+    short:"防御 <b>+550</b>", note:"※次回のお会計にのみ適用（併用不可）"},
+  freevideo:{brand:"STREAM FREE+", color:"#e11d48", ico:"play",
+    short:"毎T <b>5</b>ダメ", note:"※最低利用期間1回。解約は会員設定の奥から"},
+  musiclite:{brand:"AUDIO LITE", color:"#16a34a", ico:"music",
+    short:"毎T 防御<b>+350</b>", note:"※BGMとして流しっぱなしでも自動更新"},
+  kakeibo:{brand:"MONEY NOTE", color:"#0284c7", ico:"chart",
+    short:"<b>1</b>引・防御<b>+250</b>", note:"※見直すだけで解約した気になりがち"},
+  video:{brand:"STREAM PRO", color:"#dc2626", ico:"play",
+    short:"毎T <b>10</b>ダメ", note:"※マイリスト未消化でも毎月自動請求されます"},
+  musicpro:{brand:"AUDIO PLUS", color:"#059669", ico:"music",
+    short:"毎T 防御<b>+450</b>", note:"※今年のまとめ9割が作業用BGMでも自動更新"},
+  ebook:{brand:"READ UNLIMITED", color:"#2563eb", ico:"book",
+    short:"毎T <b>1</b>枚ドロー", note:"※積読が増えても返金対象外です"},
+  cloud:{brand:"CLOUD BOX 2TB", color:"#0284c7", ico:"cloud",
+    short:"毎T 防<b>+400</b>・残高<b>+200</b>", note:"※スクショ整理を諦めた92%がそのまま継続"},
+  ai:{brand:"PROMPT AI PRO", color:"#4f46e5", ico:"spark",
+    short:"毎T <b>9</b>ダメ・<b>1</b>引", note:"※毎ターン自動更新。上位プランを常に提案"},
+  gamepass:{brand:"PLAY PASS", color:"#7c3aed", ico:"pad",
+    short:"毎T <b>12</b>ダメ", note:"※遊ぶ時間がなくても月額は自動引き落とし"},
+  gym:{brand:"24H FITNESS", color:"#ea580c", ico:"gym",
+    short:"毎T <b>6</b>ダメ・防<b>+300</b>", note:"※今月の入館0回でも寄付として自動更新"},
+  meal:{brand:"FRESH BOX", color:"#16a34a", ico:"box",
+    short:"毎T 残高<b>+400</b>・防<b>+300</b>", note:"※スキップ締切を過ぎると自動で届きます"},
+  english:{brand:"TALK ONLINE", color:"#0d9488", ico:"globe",
+    short:"毎T <b>7</b>ダメ", note:"※予約し忘れても月額はきっちり請求"},
+  premium:{brand:"PRIME MEMBER", color:"#d97706", ico:"crown",
+    short:"毎T 防御<b>+400</b>", note:"※送料無料のためだけに何年も継続しがち"},
+  fortune:{brand:"DAILY TAROT", color:"#9333ea", ico:"star",
+    short:"毎T <b>1</b>引（コスト0）", note:"※手軽に入って気づくと毎月引かれています"},
+  vpn:{brand:"SHIELD VPN", color:"#0369a1", ico:"shield",
+    short:"毎T 防御<b>+550</b>", note:"※つなぎ忘れても毎月自動で更新されます"},
+  trial:{brand:"FREE TRIAL*", color:"#059669", ico:"clock",
+    short:"毎T <b>10</b>ダメ（2回¥0）", note:"※3回目より自動で¥500/月に移行（通知なし）"},
+  allinone:{brand:"ULTIMATE SUITE", color:"#b45309", ico:"gem",
+    short:"毎T <b>15</b>ダメ・防<b>+600</b>・<b>1</b>引", note:"※解約すると全特典を同時に失います"},
+  fanclub:{brand:"OFFICIAL CLUB", color:"#db2777", ico:"heart",
+    short:"毎T <b>6</b>ダメ・残高<b>+200</b>", note:"※更新忘れで会員番号が永久失効します"},
+  lump:{brand:"ONE-TIME PAY", color:"#dc2626", ico:"card",
+    short:"<b>22</b>ダメ（残高-1,000）", note:"※一括決済のため返金・キャンセル不可"},
+  synergy:{brand:"BUNDLE BONUS", color:"#1d4ed8", ico:"bolt",
+    short:"契約数×<b>7</b>ダメ", note:"※契約0件のときは何も起きません"},
+  campaign:{brand:"CASHBACK", color:"#059669", ico:"gift",
+    short:"残高<b>+1,400</b>・<b>1</b>引", note:"※このバトル中お一人様1回限り有効"},
+  halffee:{brand:"50% OFF CODE", color:"#0284c7", ico:"pct",
+    short:"次回月額<b>半額</b>・防<b>+450</b>", note:"※次々回以降は通常料金へ自動移行します"},
+  pointday:{brand:"POINT BOOST", color:"#0891b2", ico:"plus",
+    short:"防<b>+350</b>＋契約×<b>350</b>", note:"※防御ポイント有効期限はターン終了まで"}
+};
+
+var ENEMY_UI = {
+  slime:{
+    bar:"通知センター 99+",
+    line:"「おすすめ動画が128件たまっています。ひまな時間を、全部もらうよ…」"
+  },
+  mountain:{
+    bar:"カード利用明細（未確定）",
+    line:"「締切と引き落とし日は、待ってくれない。」"
+  },
+  golem:{
+    bar:"利用規約改定（全48,000字）",
+    line:"「明日やる、を繰り返すのだ。（第14条第3項に同意）」"
+  },
+  bug:{
+    bar:"ストレージ容量 99.9%",
+    line:"「保存してないデータは、消える。（今すぐ2TBへアップグレード）」"
+  },
+  moon:{
+    bar:"深夜02:14 限定セール",
+    line:"「静かな夜が、長く続く…（残り04:59 ※毎日開催）」"
+  },
+  demon:{
+    bar:"【重要】料金改定のお知らせ",
+    from:"billing-noreply@neage-daimaou.example",
+    subject:"サービス品質向上に伴う月額料金改定のご案内",
+    line:"「諸般の事情およびサーバー維持費高騰により、すべての月額を値上げいたします。」"
   }
-  return '<svg viewBox="0 0 200 160" role="img" aria-label="敵のイラスト">' + body + '</svg>';
+};
+
+var CANCEL_REASONS = [
+  "月額が高すぎて破産しそう",
+  "値上げ大魔王の「諸般の事情」が許せない",
+  "無料期間が終わってしまったため",
+  "解約ボタンが小さすぎて腹が立った"
+];
+
+function logoSVG(kind){
+  var p = {
+    play:'<polygon points="8,5 19,12 8,19" fill="currentColor"/>',
+    music:'<path d="M9 18V7l10-2v11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.5" fill="currentColor"/><circle cx="17" cy="16" r="2.5" fill="currentColor"/>',
+    book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M8 7h8M8 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    cloud:'<path d="M7 18h10a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.2 8.5 3.8 3.8 0 0 0 7 18z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>',
+    spark:'<path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z" fill="currentColor"/>',
+    pad:'<rect x="3" y="7" width="18" height="10" rx="4" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M8 10v4M6 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="11" r="1.2" fill="currentColor"/><circle cx="17.5" cy="13" r="1.2" fill="currentColor"/>',
+    gym:'<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2"/>',
+    globe:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 12h17M12 3.5a12 12 0 0 1 0 17M12 3.5a12 12 0 0 0 0 17" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+    crown:'<path d="M4 17l1.5-9 4.5 4 2-6 2 6 4.5-4L20 17z" fill="currentColor"/>',
+    star:'<polygon points="12,3 14.8,9 21,9.7 16.3,14 17.6,20.5 12,17.2 6.4,20.5 7.7,14 3,9.7 9.2,9" fill="currentColor"/>',
+    shield:'<path d="M12 3l7 3v5c0 4.8-3 8.3-7 10-4-1.7-7-5.2-7-10V6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
+    clock:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M12 7.5V12l3.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    gem:'<polygon points="6,4 18,4 21,10 12,20 3,10" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.8"/>',
+    heart:'<path d="M12 20s-7.5-4.8-7.5-10.2A4.3 4.3 0 0 1 12 6.8a4.3 4.3 0 0 1 7.5 3C19.5 15.2 12 20 12 20z" fill="currentColor"/>',
+    card:'<rect x="3" y="6" width="18" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M3 10h18M7 14h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    bolt:'<polygon points="13,2 5,13 11,13 10,22 19,10 13,10" fill="currentColor"/>',
+    gift:'<rect x="4" y="10" width="16" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18V7H3zM12 7v13" fill="none" stroke="currentColor" stroke-width="2"/>',
+    pct:'<circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 7L7 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    plus:'<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+    search:'<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.2 15.2L20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+    ticket:'<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 7v10" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2"/>',
+    chart:'<path d="M5 19V11M12 19V6M19 19v-8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'
+  }[kind] || '<circle cx="12" cy="12" r="6" fill="currentColor"/>';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
 }
 
-/* ================= カード表示 ================= */
-function cardHTML(card, action){
-  var d = DEFS[card.defId];
-  var foot, footCls;
-  if(d.type==="sub"){
-    if(d.trial){ foot = "月額 " + yen(d.fee) + "（最初2回は0円）"; footCls="free"; }
-    else { foot = "月額 " + yen(d.fee); footCls="fee"; }
-  }else{
-    foot = d.exhaust ? "使い切り" : "アクション"; footCls="none";
+/* ================= 敵アート (リアルUI通知・請求・メールSVG) ================= */
+function enemySVG(art, color){
+  var body = "";
+  if(art==="slime"){ /* プッシュ通知＆未読バッジ99+ */
+    body = '<rect x="18" y="34" width="154" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>'
+      + '<rect x="28" y="48" width="134" height="28" rx="8" fill="#f1f5f9"/>'
+      + '<circle cx="44" cy="62" r="8" fill="#10b981"/><polygon points="42,58 49,62 42,66" fill="#fff"/>'
+      + '<rect x="58" y="56" width="62" height="5" rx="2.5" fill="#0f172a"/>'
+      + '<rect x="58" y="64" width="88" height="4" rx="2" fill="#94a3b8"/>'
+      + '<rect x="28" y="82" width="134" height="24" rx="7" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>'
+      + '<rect x="40" y="90" width="76" height="4.5" rx="2" fill="#475569"/>'
+      + '<rect x="40" y="97" width="102" height="3.5" rx="2" fill="#cbd5e1"/>'
+      + '<rect x="28" y="112" width="134" height="18" rx="6" fill="#ecfdf5"/>'
+      + '<text x="38" y="124" font-size="10" font-weight="800" fill="#059669">自動再生オン • 次の動画</text>'
+      + '<rect x="142" y="16" width="46" height="28" rx="14" fill="#dc2626"/>'
+      + '<text x="165" y="34" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff">99+</text>';
+  }else if(art==="mountain"){ /* クレカ利用明細・赤い請求行スタック */
+    body = '<rect x="34" y="14" width="134" height="114" rx="10" fill="#e2e8f0" transform="rotate(-4 100 71)"/>'
+      + '<rect x="28" y="22" width="142" height="120" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>'
+      + '<rect x="28" y="22" width="142" height="26" rx="10" fill="#1e293b"/>'
+      + '<rect x="28" y="38" width="142" height="10" fill="#1e293b"/>'
+      + '<text x="40" y="39" font-size="10" font-weight="800" fill="#ffffff">CARD STATEMENT</text>'
+      + '<text x="40" y="66" font-size="10" font-weight="700" fill="#334155">定期購読 A</text><text x="158" y="66" text-anchor="end" font-size="11" font-weight="900" fill="#dc2626">-¥1,480</text>'
+      + '<line x1="38" y1="73" x2="160" y2="73" stroke="#e2e8f0" stroke-dasharray="3 2"/>'
+      + '<text x="40" y="88" font-size="10" font-weight="700" fill="#334155">自動更新 B</text><text x="158" y="88" text-anchor="end" font-size="11" font-weight="900" fill="#dc2626">-¥2,980</text>'
+      + '<line x1="38" y1="95" x2="160" y2="95" stroke="#e2e8f0" stroke-dasharray="3 2"/>'
+      + '<text x="40" y="110" font-size="10" font-weight="700" fill="#334155">延滞手数料</text><text x="158" y="110" text-anchor="end" font-size="11" font-weight="900" fill="#dc2626">-¥700</text>'
+      + '<rect x="38" y="118" width="122" height="18" rx="4" fill="#fef2f2"/>'
+      + '<text x="99" y="131" text-anchor="middle" font-size="10" font-weight="900" fill="#b91c1c">引き落とし確定</text>';
+  }else if(art==="golem"){ /* 利用規約改定ポップアップ（防御が硬い壁） */
+    body = '<rect x="18" y="18" width="164" height="126" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="3"/>'
+      + '<rect x="18" y="18" width="164" height="28" rx="12" fill="#334155"/>'
+      + '<rect x="18" y="34" width="164" height="12" fill="#334155"/>'
+      + '<text x="30" y="36" font-size="10" font-weight="800" fill="#ffffff">利用規約改定（必読）</text>'
+      + '<rect x="30" y="54" width="114" height="5" rx="2" fill="#94a3b8"/>'
+      + '<rect x="30" y="64" width="132" height="4" rx="2" fill="#cbd5e1"/>'
+      + '<rect x="30" y="72" width="124" height="4" rx="2" fill="#cbd5e1"/>'
+      + '<rect x="30" y="80" width="128" height="4" rx="2" fill="#cbd5e1"/>'
+      + '<rect x="30" y="88" width="96" height="4" rx="2" fill="#cbd5e1"/>'
+      + '<rect x="168" y="54" width="5" height="46" rx="2.5" fill="#e2e8f0"/>'
+      + '<rect x="168" y="54" width="5" height="10" rx="2.5" fill="#64748b"/>'
+      + '<rect x="30" y="104" width="140" height="28" rx="7" fill="#1a6df0"/>'
+      + '<text x="100" y="122" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">すべて同意して続行</text>';
+  }else if(art==="bug"){ /* ストレージ容量99.9%警告ダイアログ */
+    body = '<rect x="16" y="20" width="168" height="122" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="3"/>'
+      + '<rect x="16" y="20" width="168" height="28" rx="12" fill="#dc2626"/>'
+      + '<rect x="16" y="36" width="168" height="12" fill="#dc2626"/>'
+      + '<text x="30" y="38" font-size="10.5" font-weight="900" fill="#ffffff">⚠ 容量が上限です</text>'
+      + '<text x="100" y="72" text-anchor="middle" font-size="22" font-weight="900" fill="#dc2626">99.9%</text>'
+      + '<rect x="30" y="82" width="140" height="12" rx="6" fill="#fee2e2"/>'
+      + '<rect x="30" y="82" width="136" height="12" rx="6" fill="#dc2626"/>'
+      + '<rect x="30" y="104" width="140" height="26" rx="7" fill="#0f172a"/>'
+      + '<text x="100" y="121" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">今すぐ有料プランへ</text>';
+  }else if(art==="moon"){ /* 深夜02:14 タイムセール通知 */
+    body = '<rect x="18" y="18" width="164" height="124" rx="14" fill="#0f172a" stroke="#334155" stroke-width="3"/>'
+      + '<text x="32" y="40" font-size="10" font-weight="800" fill="#94a3b8">02:14 AM • LIMITED</text>'
+      + '<text x="100" y="68" text-anchor="middle" font-size="13" font-weight="900" fill="#fbbf24">今だけ初回無料！</text>'
+      + '<rect x="34" y="78" width="132" height="26" rx="6" fill="#1e293b" stroke="#475569"/>'
+      + '<text x="100" y="96" text-anchor="middle" font-size="15" font-weight="900" fill="#f87171" font-family="monospace">00:04:59</text>'
+      + '<text x="100" y="122" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">※終了後自動で通常料金</text>';
+  }else{ /* demon: 【重要】料金改定のお知らせメール */
+    body = '<rect x="14" y="14" width="172" height="132" rx="12" fill="#ffffff" stroke="#b91c1c" stroke-width="3.5"/>'
+      + '<rect x="14" y="14" width="172" height="34" rx="12" fill="#b91c1c"/>'
+      + '<rect x="14" y="36" width="172" height="12" fill="#b91c1c"/>'
+      + '<text x="100" y="36" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">【重要】料金改定</text>'
+      + '<path d="M26 56 L100 94 L174 56" fill="none" stroke="#fecaca" stroke-width="3"/>'
+      + '<rect x="28" y="60" width="144" height="34" rx="6" fill="#fef2f2" stroke="#fca5a5"/>'
+      + '<text x="100" y="75" text-anchor="middle" font-size="10.5" font-weight="800" fill="#7f1d1d">諸般の事情により</text>'
+      + '<text x="100" y="90" text-anchor="middle" font-size="12" font-weight="900" fill="#dc2626">月額 値上げ確定</text>'
+      + '<rect x="28" y="104" width="144" height="28" rx="6" fill="#111827"/>'
+      + '<text x="100" y="122" text-anchor="middle" font-size="10" font-weight="800" fill="#fde047">お問い合わせ: メンテ中</text>'
+      + '<circle cx="174" cy="20" r="13" fill="#f59e0b" stroke="#fff" stroke-width="2"/>'
+      + '<text x="174" y="25" text-anchor="middle" font-size="15" font-weight="900" fill="#111827">!</text>';
   }
+  return '<svg viewBox="0 0 200 160" role="img" aria-label="敵のUI画面">' + body + '</svg>';
+}
+
+/* ================= カード表示（名前・月額・効果1行、詳細は「?」タップ） ================= */
+function cardHTML(card, action, opt){
+  var d = DEFS[card.defId], ui = CARD_UI[card.defId];
+  var featured = opt && opt.featured;
+  var priceHTML = "";
+  if(d.type === "sub"){
+    if(d.trial){
+      priceHTML = '<span class="price-val free">¥0</span><span class="price-unit">/2回</span>'
+        + '<span class="price-strike">' + yen(d.fee) + '</span>';
+    }else{
+      priceHTML = '<span class="price-val">' + yen(d.fee) + '</span><span class="price-unit">/月</span>';
+    }
+  }else if(d.selfCost){
+    priceHTML = '<span class="price-val self-cost">-' + yen(d.selfCost) + '</span><span class="price-unit">一括</span>';
+  }else{
+    priceHTML = '<span class="price-val free">¥0</span><span class="price-unit">' + (d.exhaust ? '1回限り' : '単発') + '</span>';
+  }
+  var qAttr = 'data-action="card-detail" data-def="' + card.defId + '" data-ctx="' + action + '"'
+    + (card.uid ? ' data-uid="' + card.uid + '"' : '');
   var inner =
-    '<span class="head"><span class="cost">' + d.cost + '</span><span class="cname">' + d.name + '</span></span>'
-    + '<span class="art"><span class="mono">' + d.icon + '</span></span>'
-    + '<span class="ctype">' + (d.type==="sub" ? "契約カード" : "アクション") + (d.rarity==="epic" ? " ・ 激レア" : d.rarity==="rare" ? " ・ レア" : "") + '</span>'
-    + '<span class="cdesc">' + d.desc + '</span>'
-    + '<span class="foot ' + footCls + '">' + foot + '</span>';
+    (featured ? '<span class="feat-strip">★ おすすめ</span>' : '')
+    + '<span class="plan-top">'
+    +   '<span class="cost" title="エネルギー">' + d.cost + '</span>'
+    +   '<span class="logo-ico" style="--c:' + ui.color + '">' + logoSVG(ui.ico) + '</span>'
+    +   '<span class="cname">' + d.name + '</span>'
+    +   '<span class="card-q" role="button" tabindex="0" aria-label="' + d.name + 'の詳細" ' + qAttr + '>?</span>'
+    + '</span>'
+    + '<span class="price-box">' + priceHTML + '<span class="type-tag">' + (d.type === "sub" ? "月額" : "単発") + '</span></span>'
+    + '<span class="effect-line">' + ui.short + '</span>';
+
+  var cls = "card " + d.type + " " + d.rarity + (featured ? " featured" : "");
+  var styleVar = '--c:' + ui.color;
   if(action === "hand"){
     var playable = !G.animating && G.energy >= d.cost && !(d.selfCost && G.balance <= d.selfCost);
-    return '<button type="button" class="card ' + d.type + ' ' + d.rarity + (FX.fresh("h"+card.uid) ? " deal" : "") + '" data-action="play-card" data-uid="' + card.uid + '"'
-      + (playable ? "" : " disabled") + ' aria-label="' + d.name + '">' + inner + '</button>';
+    return '<button type="button" class="' + cls + (playable ? "" : " is-disabled") + (FX.fresh("h"+card.uid) ? " deal" : "") + '"'
+      + ' style="' + styleVar + '" data-action="play-card" data-uid="' + card.uid + '"'
+      + (playable ? "" : ' aria-disabled="true"') + ' aria-label="' + d.name + '">' + inner + '</button>';
   }
   if(action === "reward"){
-    return '<button type="button" class="card ' + d.type + ' ' + d.rarity + '" data-action="reward-pick" data-def="' + card.defId + '"'
-      + ' aria-label="' + d.name + 'と契約する">' + inner + '</button>';
+    return '<button type="button" class="' + cls + '" style="' + styleVar + '" data-action="reward-pick" data-def="' + card.defId + '"'
+      + ' aria-label="' + d.name + 'を追加">' + inner + '</button>';
   }
-  return '<div class="card ' + d.type + ' ' + d.rarity + '">' + inner + '</div>';
+  return '<div class="' + cls + '" style="' + styleVar + '">' + inner + '</div>';
+}
+
+/* ================= 契約中（持ち越し）パネル（バトル・報酬共通） ================= */
+function activeSubsPanelHTML(inReward){
+  var total = activeFeeTotal();
+  var danger = total > 0 && total >= G.balance;
+  var subs = G.active.length ? G.active.map(function(sub){
+    var d = DEFS[sub.defId], cui = CARD_UI[sub.defId], fee = subFee(sub);
+    var feeText = fee === 0
+      ? '<span class="fee free">無料' + (d.trial - sub.paid) + '</span>'
+      : '<span class="fee">' + yen(fee) + (sub.feeBonus ? '<span class="hike-tag">+' + sub.feeBonus + '</span>' : '') + '</span>';
+    var canCancel = sub.paid >= 1 && !G.animating;
+    return '<div class="sub-chip' + (!inReward && FX.fresh("s"+sub.uid) ? ' join' : '') + '" data-chip="' + sub.uid + '" data-action="sub-detail" data-uid="' + sub.uid + '" style="--c:' + cui.color + '">'
+      + '<div class="sub-chip-top">'
+      +   '<span class="mono" style="--c:' + cui.color + '">' + logoSVG(cui.ico) + '</span>'
+      +   '<span class="name">' + d.name + '</span>'
+      +   feeText
+      + '</div>'
+      + '<div class="sub-chip-bot">'
+      +   '<span class="desc">' + recShort(d.rec) + '</span>'
+      +   '<button type="button" class="cancel-btn" data-action="cancel-sub" data-uid="' + sub.uid + '"'
+      +   (canCancel ? "" : " disabled") + ' title="' + (sub.paid >= 1 ? "解約手続きへ" : "1回請求後に解約可能") + '">'
+      +   (sub.paid >= 1 ? "解約" : "縛り中") + '</button>'
+      + '</div></div>';
+  }).join("") : '<p class="subs-empty">契約なし（契約すると次ステージも自動継続）</p>';
+
+  var title = inReward
+    ? '持ち越し契約（' + G.active.length + '件）'
+    : '契約中（' + G.active.length + '件）';
+  var badge = inReward
+    ? (danger ? '<span class="warn-badge">残高注意！</span>' : '<span class="sub-badge">次も継続</span>')
+    : '<span class="sub-badge">持ち越しON</span>';
+  var totalLabel = '月額 ' + yen(total) + (G.nextFeeHalf ? ' (半額)' : '/T');
+
+  return '<section class="subs-panel' + (danger ? ' danger' : '') + '"><h3>' + title + ' ' + badge
+    + '<span class="total">' + totalLabel + '</span></h3>'
+    + (G.active.length ? '<div class="subs-list">' + subs + '</div>' : subs)
+    + '</section>';
 }
 
 /* ================= 画面描画 ================= */
 function statusBarHTML(){
   var pips = ENEMIES.map(function(e,i){
     var cls = "pip" + (e.boss ? " boss" : "") + (i < G.cleared ? " done" : i === G.stage && G.screen==="battle" ? " now" : "");
-    return '<span class="' + cls + '" title="' + e.name + '">' + (i < G.cleared ? "✓" : (i+1)) + '</span>';
+    return '<span class="' + cls + '" title="' + e.name + '">' + (i < G.cleared ? "✓" : e.boss ? "B" : (i+1)) + '</span>';
   }).join("");
   return '<div class="statusbar">'
-    + '<div class="stat balance' + (G.balance <= 3000 ? " low" : "") + '"><span class="label">残高（HP）</span>'
+    + '<div class="stat balance' + (G.balance <= 3500 ? " low" : "") + '"><span class="label">残高</span>'
     + '<span class="value" id="balance-value">' + yen(G.balance) + '</span></div>'
-    + '<div class="stat point"><span class="label">ポイント（防御）</span><span class="value" id="block-value">' + G.block.toLocaleString("ja-JP") + '</span></div>'
-    + '<div class="stat fee"><span class="label">契約中の月額合計</span><span class="value">' + yen(activeFeeTotal()) + '</span></div>'
+    + '<div class="stat point"><span class="label">防御</span><span class="value" id="block-value">' + G.block.toLocaleString("ja-JP") + '</span></div>'
+    + '<div class="stat fee"><span class="label">月額</span><span class="value">' + yen(activeFeeTotal()) + '</span></div>'
     + '<div class="spacer"></div>'
     + '<div class="progress" aria-label="ステージ進行">' + pips + '</div>'
-    + '<button type="button" class="icon-btn" data-action="deck-open">デッキ ' + G.deck.length + '枚</button>'
-    + '<button type="button" class="icon-btn" data-action="sound-toggle" aria-pressed="' + G.sound + '">音 ' + (G.sound ? "ON" : "OFF") + '</button>'
+    + '<button type="button" class="icon-btn" data-action="deck-open">デッキ ' + G.deck.length + '</button>'
+    + '<button type="button" class="icon-btn" data-action="sound-toggle" aria-pressed="' + G.sound + '">' + (G.sound ? "音ON" : "音OFF") + '</button>'
     + '</div>';
 }
 
 function intentInfo(){
   var e = G.enemy, it = e.pattern[G.intentIdx % e.pattern.length];
-  var enrage = e.boss && G.enemyHp <= e.hp/2 ? 200 : 0;
-  if(it.type === "atk") return {label:"攻撃 " + yen(it.v + enrage) + " のダメージ", calm:false, it:it, enrage:enrage};
-  if(it.type === "drain") return {label:"攻撃 " + yen(it.v + enrage) + " ＋ 自分を回復", calm:false, it:it, enrage:enrage};
-  if(it.type === "charge") return {label:"力をためている…（次に大攻撃）", calm:true, it:it, enrage:enrage};
-  if(it.type === "guard") return {label:"バリア " + it.v + " を張る", calm:true, it:it, enrage:enrage};
-  if(it.type === "debuff") return {label:"眠気：次のターンの手札-1", calm:true, it:it, enrage:enrage};
-  if(it.type === "hike"){
-    if(G.active.length) return {label:"値上げ：契約中の月額が各+100円", calm:false, it:it, enrage:enrage};
-    return {label:"攻撃 " + yen(500 + enrage) + " のダメージ", calm:false, it:{type:"atk", v:500}, enrage:enrage};
+  var enrage = e.boss && G.enemyHp <= e.hp/2 ? 500 : 0;
+  if(it.type === "atk"){
+    return {label:"請求 " + yen(it.v + enrage), calm:false, it:it, enrage:enrage};
   }
-  return {label:"様子を見ている", calm:true, it:it, enrage:enrage};
+  if(it.type === "drain") return {label:"吸収 " + yen(it.v + enrage) + "・HP+" + it.heal, calm:false, it:it, enrage:enrage};
+  if(it.type === "charge") return {label:"チャージ（次回 高額請求）", calm:true, it:it, enrage:enrage};
+  if(it.type === "guard") return {label:"規約バリア +" + it.v, calm:true, it:it, enrage:enrage};
+  if(it.type === "debuff") return {label:"通知疲れ（次手札-1）", calm:true, it:it, enrage:enrage};
+  if(it.type === "hike"){
+    if(G.active.length) return {label:"値上げ（契約中 各+¥100）", calm:false, it:it, enrage:enrage};
+    return {label:"請求 " + yen(1200 + enrage), calm:false, it:{type:"atk", v:1200}, enrage:enrage};
+  }
+  return {label:"様子見", calm:true, it:it, enrage:enrage};
 }
 
 function battleHTML(){
-  var e = G.enemy, info = intentInfo();
+  var e = G.enemy, ui = ENEMY_UI[e.art], info = intentInfo();
   var hpPct = Math.max(0, Math.round(G.enemyHp / e.hp * 100));
-  var subs = G.active.length ? G.active.map(function(sub){
-    var d = DEFS[sub.defId], fee = subFee(sub);
-    var feeText = fee === 0
-      ? '<span class="fee free">無料期間中（あと' + (d.trial - sub.paid) + '回）</span>'
-      : '<span class="fee">月額 ' + yen(fee) + '</span>';
-    var canCancel = sub.paid >= 1 && !G.animating;
-    return '<div class="sub-chip' + (FX.fresh("s"+sub.uid) ? ' join' : '') + '" data-chip="' + sub.uid + '"><span class="mono">' + d.icon + '</span>'
-      + '<span class="meta"><span class="name">' + d.name + '</span><br>'
-      + '<span class="desc">' + recSummary(d.rec) + '</span><br>' + feeText + '</span>'
-      + '<button type="button" class="cancel-btn" data-action="cancel-sub" data-uid="' + sub.uid + '"'
-      + (canCancel ? "" : " disabled") + ' title="' + (sub.paid >= 1 ? "この契約を解約する" : "最低利用期間中（1回請求されると解約できます）") + '">'
-      + (sub.paid >= 1 ? "解約" : "最低利用期間中") + '</button></div>';
-  }).join("") : '<p class="subs-empty">まだ契約していません。手札の<b>契約カード</b>を使うと、毎ターン効果が発動します。ただしターン開始に月額が請求されます。</p>';
-
   var orbs = "";
   var prev = G.intentIdx > 0 && e.pattern[(G.intentIdx-1) % e.pattern.length].type;
   var artCls = "enemy-art" + (G.enemyHp <= 0 ? " dead" : (FX.entering() ? " enter" + (e.boss ? " boss" : "") : "")
@@ -1053,41 +1513,46 @@ function battleHTML(){
 
   return statusBarHTML()
     + '<div class="battle-grid"><div>'
-    +   '<section class="stage" style="--ecolor:' + e.color + '">'
-    +     '<div class="' + artCls + '" id="enemy-art">' + enemySVG(e.art, e.color).replace("<svg ", '<svg style="animation-delay:' + FX.bobDelay() + '" ') + '</div>'
-    +     '<div class="enemy-info">'
-    +       '<div class="stage-label">ステージ ' + (G.stage+1) + ' / ' + ENEMIES.length + (e.boss ? " ・ ボス" : "") + '</div>'
-    +       '<h2>' + e.name + '</h2><p class="line">' + e.line + '</p>'
-    +       '<div class="hpbar"><div class="ghost"></div><div class="fill" style="width:' + hpPct + '%"></div></div>'
-    +       '<div class="hptext">HP ' + Math.max(0,G.enemyHp) + ' / ' + e.hp
-    +         (G.enemyBlock > 0 ? '<span class="shield">バリア ' + G.enemyBlock + '</span>' : '')
-    +         (e.boss && G.enemyHp <= e.hp/2 ? '<span style="color:var(--coral); margin-left:10px">怒り状態：攻撃+¥200</span>' : '')
+    +   '<section class="stage' + (e.boss ? ' is-boss' : '') + '" style="--ecolor:' + e.color + '">'
+    +     '<div class="stage-topbar">'
+    +       '<span class="win-title">' + (e.boss ? '' : '<span class="win-dots"><span class="win-dot"></span><span class="win-dot"></span></span>') + ui.bar + '</span>'
+    +       '<span class="badge-pill">STAGE ' + (G.stage+1) + '/' + ENEMIES.length + (e.boss ? ' BOSS' : '') + '</span>'
+    +     '</div>'
+    +     '<div class="stage-body">'
+    +       '<div class="' + artCls + '" id="enemy-art">' + enemySVG(e.art, e.color).replace("<svg ", '<svg style="animation-delay:' + FX.bobDelay() + '" ') + '</div>'
+    +       '<div class="enemy-info">'
+    +         '<div class="enemy-head-row">'
+    +           '<h2>' + e.name + '</h2>'
+    +           (e.boss && G.enemyHp <= e.hp/2 ? '<span class="enrage-pill">怒+¥500</span>' : '')
+    +           '<button type="button" class="info-dot" data-action="enemy-detail" aria-label="敵の詳細">?</button>'
+    +         '</div>'
+    +         '<div class="hpbar"><div class="ghost"></div><div class="fill" style="width:' + hpPct + '%"></div></div>'
+    +         '<div class="hptext"><span>HP ' + Math.max(0,G.enemyHp) + ' / ' + e.hp + '</span>'
+    +           (G.enemyBlock > 0 ? '<span class="shield">バリア ' + G.enemyBlock + '</span>' : '')
+    +         '</div>'
+    +         '<div class="intent' + (info.calm ? " calm" : "") + '"><span class="tag">次回</span>' + info.label + '</div>'
     +       '</div>'
-    +       '<div class="intent' + (info.calm ? " calm" : "") + '"><span class="tag">次の行動</span>' + info.label + '</div>'
     +     '</div>'
     +   '</section>'
-    +   '<section class="subs-panel"><h3>契約中のサブスク <span class="total">月額合計 ' + yen(activeFeeTotal()) + (G.nextFeeHalf ? "（次回請求は半額）" : "") + '</span></h3>'
-    +     (G.active.length ? '<div class="subs-list">' + subs + '</div>' : subs)
-    +   '</section>'
-    +   '<div class="hand-head"><h3>手札</h3><span class="piles">山札 ' + G.drawPile.length + '枚 ・ 捨て札 ' + G.discard.length + '枚</span></div>'
+    +   activeSubsPanelHTML(false)
+    +   '<div class="hand-head"><h3>手札（?で詳細）</h3><span class="piles">山札 ' + G.drawPile.length + ' / 捨札 ' + G.discard.length + '</span></div>'
     +   '<div class="hand"' + (G.hand.length ? "" : ' style="min-height:' + FX.handHeight() + 'px"') + '>'
     +     G.hand.map(function(c,i){ return cardHTML(c,"hand").replace("<button ", '<button style="animation-delay:' + i*35 + 'ms" '); }).join("") + '</div>'
-    +   '<details class="help"><summary>遊び方・ルール</summary><ul>'
-    +     '<li>カード左上の数字は<b>エネルギー</b>消費。毎ターン3回復します。使わなかった手札はターン終了に捨てます。</li>'
-    +     '<li><b>契約カード</b>を使うと契約開始。契約した瞬間と、毎ターン開始に効果が発動します。</li>'
-    +     '<li>ターン開始に、契約中の<b>月額が残高から請求</b>されます。残高が0になると破産でゲームオーバー。</li>'
-    +     '<li>契約は、1回請求された後なら<b>解約</b>できます（最低利用期間）。集めすぎに注意。</li>'
-    +     '<li><b>ポイント</b>は敵の攻撃を肩代わりします。ターン開始にリセットされます。</li>'
-    +     '<li>敵を倒すと収入が入り、新しいサブスクと契約できます。見送ると残高+800円。</li>'
+    +   '<details class="help"><summary>ルール</summary><ul>'
+    +     '<li>カード左上の数字は<b>エネルギー</b>（毎ターン3回復）。</li>'
+    +     '<li><b>月額カード</b>は契約時と毎ターン自動発動し、<b>次ステージにも持ち越されます</b>。</li>'
+    +     '<li>毎ターン開始に契約中の<b>月額が自動請求</b>。残高0円で破産ゲームオーバー。</li>'
+    +     '<li>1回請求された契約は、バトル中・報酬画面の<b>解約</b>からいつでも止められます。</li>'
+    +     '<li><b>防御</b>は敵の請求攻撃を肩代わりし、ターン開始にリセットされます。</li>'
     +   '</ul></details>'
     + '</div>'
-    + '<aside class="log-panel"><h3>記録</h3><ul class="log-list" aria-live="polite">'
+    + '<aside class="log-panel"><h3>明細ログ <small>最新順</small></h3><ul class="log-list" aria-live="polite">'
     +   G.log.map(function(l){ return '<li class="' + l.cls + '">' + l.html + '</li>'; }).join("")
     + '</ul></aside>'
     + '</div>'
     + '<div class="actionbar">'
-    +   '<span class="turn-label">' + G.turn + 'ターン目</span>'
-    +   '<span class="energy">エネルギー <span class="orbs">' + orbs + '</span> ' + G.energy + '/' + G.maxEnergy + '</span>'
+    +   '<span class="turn-label">' + G.turn + 'ヶ月目</span>'
+    +   '<span class="energy">⚡<span class="orbs">' + orbs + '</span> ' + G.energy + '/' + G.maxEnergy + '</span>'
     +   '<button type="button" class="end-btn" data-action="end-turn"' + (G.animating ? " disabled" : "") + '>ターン終了</button>'
     + '</div>';
 }
@@ -1095,13 +1560,17 @@ function battleHTML(){
 function titleHTML(){
   var foes = ENEMIES.map(function(e){ return enemySVG(e.art, e.color); }).join("");
   return '<section class="hero">'
-    + '<h1><span class="hl">サブスク</span>を集めて、<br>敵を倒そう！</h1>'
-    + '<p class="lead">契約するほど強くなる。<br>でも毎ターン、<span class="hl2">月額が請求</span>される。</p>'
-    + '<button type="button" class="start-btn" data-action="start">はじめる</button>'
+    + '<div class="hero-brand"><span class="logo-mark">¥</span>サブスク契約カードゲーム</div>'
+    + '<h1><span class="hl">サブスク</span>を集めて、<br>敵を倒そう。</h1>'
+    + '<p class="lead">契約するほど強くなる。<br>でも毎ターン、<span class="hl2">月額が自動請求</span>される。</p>'
+    + '<div class="start-cta-wrap">'
+    +   '<button type="button" class="start-btn" data-action="start">はじめる</button>'
+    +   '<span class="start-fine">※契約は次ステージにも持ち越されます（残高¥0で破産）</span>'
+    + '</div>'
     + '<div class="steps">'
-    +   '<div class="step"><span class="ico">戦</span><p>カードで攻撃<small>手札から選ぶ</small></p></div>'
-    +   '<div class="step"><span class="ico">契</span><p>契約で強化<small>毎ターン自動発動</small></p></div>'
-    +   '<div class="step"><span class="ico">¥</span><p>月額に注意<small>残高が0で破産</small></p></div>'
+    +   '<div class="step"><span class="ico">契</span><p>プラン契約<small>次もずっと継続</small></p></div>'
+    +   '<div class="step"><span class="ico">¥</span><p>月額に注意<small>集めすぎると破産</small></p></div>'
+    +   '<div class="step"><span class="ico">解</span><p>見極めて解約<small>ボタンは小さい</small></p></div>'
     + '</div>'
     + '<div class="foe-row" aria-hidden="true">' + foes + '</div>'
     + '<p class="foe-caption">全6ステージ。最後は<b>値上げ大魔王</b></p>'
@@ -1109,54 +1578,126 @@ function titleHTML(){
 }
 
 function rewardHTML(){
-  var e = ENEMIES[G.stage];
   return statusBarHTML()
     + '<section class="center-screen">'
-    + '<h2>' + e.name + 'を倒した！</h2>'
-    + '<p class="sub">新しいサブスクと契約して、デッキを強化しよう。<br>'
-    + '現在のデッキ内サブスク月額合計（全部契約した場合）：<b>' + yen(deckFeeTotal()) + '</b></p>'
-    + '<div><span class="income">収入 +' + yen(G.lastIncome) + '（残高 ' + yen(G.balance) + '）</span></div>'
-    + '<div class="reward-grid' + (FX.entering() ? " enter" : "") + '">'
-    +   G.rewardChoices.map(function(id){ return cardHTML({uid:0, defId:id}, "reward"); }).join("")
+    + '<div class="reward-head">'
+    +   '<h2>プランを1つ追加</h2>'
+    +   '<span class="income">入金 +' + yen(G.lastIncome) + '</span>'
     + '</div>'
-    + '<button type="button" class="skip-btn" data-action="reward-skip">契約を見送る（残高+800円）</button>'
+    + '<div class="reward-carry">' + activeSubsPanelHTML(true) + '</div>'
+    + '<div class="reward-grid' + (FX.entering() ? " enter" : "") + '">'
+    +   G.rewardChoices.map(function(id, idx){ return cardHTML({uid:0, defId:id}, "reward", {featured: idx === 1}); }).join("")
+    + '</div>'
+    + '<div class="reward-foot">'
+    +   '<div class="tos-consent">'
+    +     '<label data-action="tos-toggle"><input type="checkbox" checked readonly tabindex="-1">自動更新特約に同意して追加</label>'
+    +     (G.tosWarn ? '<span class="tos-warn">※同意は外せません。不要なら下のボタンで見送ってください。</span>' : '')
+    +   '</div>'
+    +   '<button type="button" class="skip-btn" data-action="reward-skip">見送る（残高 +' + yen(800) + '）</button>'
+    + '</div>'
     + '</section>';
 }
 
 function scoreAndRank(won){
   var score = Math.max(0, G.balance) + G.cleared * 1500 + G.stats.contracts * 300 + (won ? 3000 : 0);
-  var rank = score >= 27000 ? "S" : score >= 21500 ? "A" : score >= 15500 ? "B" : "C";
+  var rank = score >= 23000 ? "S" : score >= 18500 ? "A" : score >= 13500 ? "B" : "C";
   return {score:score, rank:rank};
 }
 
 function resultHTML(won){
   var sr = scoreAndRank(won);
-  var text = (won ? "値上げ大魔王を倒した！" : G.cause)
-    + "\nランク " + sr.rank + " ／ スコア " + sr.score.toLocaleString("ja-JP")
-    + "\n残高 " + yen(Math.max(0,G.balance)) + " ／ 契約したサブスク " + G.stats.contracts + "件"
-    + "\n支払った月額の合計 " + yen(G.stats.totalFees);
+  var monthly = activeFeeTotal();
+  var annual = monthly * 12;
+
+  /* 契約中サブスクを高額順に並べる（0件ならデッキ内サブスクを参考表示） */
+  var sortedActive = G.active.slice().sort(function(a,b){ return subFee(b) - subFee(a); });
+  var rowsHTML = "";
+  var topSubName = "";
+  if(sortedActive.length){
+    topSubName = DEFS[sortedActive[0].defId].name + "（月額" + yen(subFee(sortedActive[0])) + "）";
+    var showList = sortedActive.slice(0, 4);
+    rowsHTML = showList.map(function(sub){
+      var d = DEFS[sub.defId], fee = subFee(sub);
+      return '<div class="stmt-row">'
+        + '<span class="m-name">' + d.name
+        + (sub.feeBonus ? '<span class="m-tag">+' + yen(sub.feeBonus) + '値上</span>' : '')
+        + (fee === 0 ? '<span class="m-tag muted">無料期間中</span>' : '')
+        + '</span>'
+        + '<span class="m-amt' + (fee === 0 ? ' free' : '') + '">' + yen(fee) + '/月</span>'
+        + '</div>';
+    }).join("");
+    if(sortedActive.length > 4){
+      rowsHTML += '<div class="stmt-row"><span class="m-name" style="color:#64748b">ほか ' + (sortedActive.length - 4) + '件の定期購入</span><span class="m-amt" style="color:#64748b">…</span></div>';
+    }
+  }else{
+    var deckSubs = G.deck.filter(function(c){ return DEFS[c.defId].type === "sub"; })
+      .sort(function(a,b){ return DEFS[b.defId].fee - DEFS[a.defId].fee; });
+    if(deckSubs.length){
+      rowsHTML = deckSubs.slice(0, 3).map(function(c){
+        var d = DEFS[c.defId];
+        return '<div class="stmt-row">'
+          + '<span class="m-name">' + d.name + '<span class="m-tag muted">未契約</span></span>'
+          + '<span class="m-amt" style="color:#64748b">' + yen(d.fee) + '/月</span>'
+          + '</div>';
+      }).join("");
+    }else{
+      rowsHTML = '<div class="stmt-empty">契約中のサブスクはありません</div>';
+    }
+  }
+
+  var shareText = "【サブスクカードゲーム】\n"
+    + (won
+        ? "値上げ大魔王を完全論破！\n今月の月額合計 " + yen(monthly) + "（年換算 " + yen(annual) + "）で防衛成功！"
+        : "月額合計 " + yen(monthly) + "（年換算 " + yen(annual) + "）で無事破産しました…\n" + G.cause)
+    + (topSubName ? "\n一番ヤバい契約：" + topSubName : "")
+    + "\nランク " + sr.rank + " ／ 撃破 " + G.cleared + "/" + ENEMIES.length + " ／ 累計支払 " + yen(G.stats.totalFees)
+    + "\n#サブスクカードゲーム " + (won ? "#値上げ大魔王" : "#サブスク破産");
+  var xUrl = "https://x.com/intent/tweet?text=" + encodeURIComponent(shareText);
+
   return '<section class="center-screen result ' + (won ? "won" : "lost") + (FX.entering() ? " enter" : "") + '">'
-    + (won ? '<div class="result-icon" aria-hidden="true">' + enemySVG("demon", ENEMIES[5].color) + '</div><h2>全契約、制覇！</h2>'
-           : '<h2 class="stamp">破産</h2>')
-    + '<p class="sub">' + (won
-        ? "値上げ大魔王を退け、サブスク生活を守り抜いた。集めた契約は、あなたの味方だ。"
-        : esc(G.cause) + " 集めすぎは禁物。次は解約のタイミングも見極めよう。") + '</p>'
-    + '<div class="rank ' + sr.rank + '">' + sr.rank + '</div>'
-    + '<div class="score">スコア <span data-score="' + sr.score + '">' + sr.score.toLocaleString("ja-JP") + '</span></div>'
-    + '<div class="stats-grid">'
-    +   '<div class="cell"><div class="v">' + yen(Math.max(0,G.balance)) + '</div><div class="k">最終残高</div></div>'
-    +   '<div class="cell"><div class="v">' + G.cleared + ' / ' + ENEMIES.length + '</div><div class="k">倒した敵</div></div>'
-    +   '<div class="cell"><div class="v">' + G.stats.contracts + '件</div><div class="k">新規契約</div></div>'
-    +   '<div class="cell"><div class="v">' + yen(G.stats.totalFees) + '</div><div class="k">支払った月額合計</div></div>'
-    +   '<div class="cell"><div class="v">' + G.stats.maxActive + '件</div><div class="k">同時契約の最大</div></div>'
-    +   '<div class="cell"><div class="v">' + G.stats.totalTurns + '</div><div class="k">総ターン数</div></div>'
+    + '<div class="statement">'
+    +   '<div class="stmt-head ' + (won ? "won" : "lost") + '">'
+    +     '<div><span class="stmt-brand">SUBSC CARD ご利用明細</span><span class="stmt-title">サブスク契約カードゲーム</span></div>'
+    +     '<span class="stmt-status">' + (won ? "防衛成功" : "決済エラー") + '</span>'
+    +   '</div>'
+    +   '<div class="stmt-banner">'
+    +     '<div class="stmt-verdict">'
+    +       '<h2>' + (won ? "値上げ大魔王を完全論破！" : "残高不足により破産") + '</h2>'
+    +       '<p>' + (won ? "料金改定を撤回させ、口座を守り抜いた。" : esc(G.cause)) + '</p>'
+    +     '</div>'
+    +     '<div class="stamp' + (won ? " ok" : "") + '">' + (won ? "防衛<br>完了" : "破産<br>確定") + '</div>'
+    +   '</div>'
+    +   '<div class="stmt-total-box' + (won ? " safe" : "") + '">'
+    +     '<div class="stmt-total-left">'
+    +       '<span class="k">今月の月額合計（契約中 ' + G.active.length + '件）</span>'
+    +       '<span class="annual">年換算：' + yen(annual) + ' / 年</span>'
+    +     '</div>'
+    +     '<div class="stmt-total-right">'
+    +       '<div class="stmt-total-val">' + yen(monthly) + '</div>'
+    +       '<div class="stmt-total-unit">/月（税込）</div>'
+    +     '</div>'
+    +   '</div>'
+    +   '<div class="stmt-section-title"><span>ご契約明細（高額順）</span><span>月額</span></div>'
+    +   '<div class="stmt-rows">' + rowsHTML + '</div>'
+    +   '<div class="stats-grid">'
+    +     '<div class="cell"><div class="v"><span class="rank-inline ' + sr.rank + '">' + sr.rank + '</span></div><div class="k">ランク</div></div>'
+    +     '<div class="cell"><div class="v"><span data-score="' + sr.score + '">' + sr.score.toLocaleString("ja-JP") + '</span></div><div class="k">スコア</div></div>'
+    +     '<div class="cell"><div class="v">' + yen(Math.max(0,G.balance)) + '</div><div class="k">最終残高</div></div>'
+    +     '<div class="cell"><div class="v">' + G.cleared + ' / ' + ENEMIES.length + '</div><div class="k">撃破</div></div>'
+    +     '<div class="cell"><div class="v">' + yen(G.stats.totalFees) + '</div><div class="k">累計月額</div></div>'
+    +     '<div class="cell"><div class="v">' + G.stats.maxActive + '件 / ' + G.stats.totalTurns + 'T</div><div class="k">最大/ターン</div></div>'
+    +   '</div>'
+    +   '<div class="stmt-foot"><span>支払：毎ターン自動引落</span><span>契約追加 ' + G.stats.contracts + '件</span></div>'
     + '</div>'
-    + '<div class="result-text" id="result-text">' + esc(text) + '</div>'
-    + '<div class="btn-row">'
-    +   '<button type="button" class="primary-btn" data-action="start">もう一度プレイ</button>'
-    +   '<button type="button" class="ghost-btn" data-action="copy-result">結果をコピー</button>'
+    + '<div class="result-actions">'
+    +   '<div class="btn-row">'
+    +     '<button type="button" class="primary-btn" data-action="start">もう一度プレイ</button>'
+    +     '<a class="x-btn" href="' + xUrl + '" target="_blank" rel="noopener noreferrer">Xでポスト</a>'
+    +     '<button type="button" class="ghost-btn" data-action="copy-result">コピー</button>'
+    +   '</div>'
+    +   '<div class="result-text" id="result-text">' + esc(shareText) + '</div>'
+    +   '<p class="note" id="copy-note" aria-live="polite"></p>'
     + '</div>'
-    + '<p class="note" id="copy-note" aria-live="polite"></p>'
     + '</section>';
 }
 
@@ -1169,18 +1710,108 @@ function deckModalHTML(){
     if(da.type !== db.type) return da.type === "sub" ? -1 : 1;
     return da.name.localeCompare(db.name, "ja");
   }).map(function(id){
-    var d = DEFS[id];
-    return '<div class="deck-row"><span class="mono ' + d.type + '">' + d.icon + '</span>'
+    var d = DEFS[id], cui = CARD_UI[id];
+    return '<div class="deck-row"><span class="mono ' + d.type + '" style="background:' + cui.color + '">' + logoSVG(cui.ico) + '</span>'
       + '<span class="info"><span class="n">' + d.name + '</span> '
-      + '<span class="d">コスト' + d.cost + (d.type==="sub" ? " ・ 月額" + yen(d.fee) : "") + '</span><br>'
+      + '<span class="d">コスト' + d.cost + (d.type==="sub" ? "・月額" + yen(d.fee) : "") + '</span><br>'
       + '<span class="d">' + d.desc.replace(/<[^>]+>/g,"") + '</span></span>'
       + '<span class="count">×' + counts[id] + '</span></div>';
   }).join("");
   return '<div class="modal-backdrop" data-action="deck-close"><div class="modal-card" role="dialog" aria-modal="true" aria-label="デッキ一覧">'
-    + '<h3>デッキ（' + G.deck.length + '枚）</h3>'
-    + '<p class="deck-meta">サブスク月額合計（全部契約した場合）：<b>' + yen(deckFeeTotal()) + '</b></p>'
+    + '<h3>所持カード一覧（' + G.deck.length + '枚）</h3>'
+    + '<p class="deck-meta">契約中：<b>' + G.active.length + '件（' + yen(activeFeeTotal()) + '/月）</b> ／ デッキ内全契約時：' + yen(deckFeeTotal()) + '/月</p>'
     + rows
     + '<button type="button" class="ghost-btn modal-close" data-action="deck-close-btn">閉じる</button>'
+    + '</div></div>';
+}
+
+function detailModalHTML(){
+  if(!G.detailModal) return "";
+  var m = G.detailModal;
+  if(m.kind === "enemy" && G.enemy){
+    var e = G.enemy, ui = ENEMY_UI[e.art], info = intentInfo();
+    var bossMeta = e.boss
+      ? '<div class="detail-note" style="font-family:var(--mono-font); color:var(--muted)">From: ' + ui.from + '<br>件名: ' + ui.subject + '<br>苦情窓口待ち: 999秒</div>'
+      : '';
+    return '<div class="modal-backdrop" data-action="detail-close"><div class="modal-card" role="dialog" aria-modal="true" aria-label="敵の詳細">'
+      + '<h3>' + e.name + ' <span style="font-size:.76rem; color:var(--muted)">STAGE ' + (G.stage+1) + '/' + ENEMIES.length + '</span></h3>'
+      + '<div class="detail-desc">' + ui.line + '<br><b>次回行動：</b>' + info.label
+      + (e.boss ? '<br><small style="color:var(--red)">※HP50%以下で緊急値上げ（請求+¥500）</small>' : '') + '</div>'
+      + bossMeta
+      + '<button type="button" class="ghost-btn modal-close" data-action="detail-close-btn">閉じる</button>'
+      + '</div></div>';
+  }
+  if(m.kind === "card"){
+    var d = DEFS[m.defId], cui = CARD_UI[m.defId];
+    if(!d) return "";
+    var sub = m.subUid ? G.active.find(function(s){ return s.uid === m.subUid; }) : null;
+    var priceLine = "";
+    if(d.type === "sub"){
+      var curFee = sub ? subFee(sub) : d.fee;
+      priceLine = '<div class="detail-price">' + (d.trial && (!sub || sub.paid < d.trial) ? '¥0 <small>初回2回無料 → 以降' + yen(d.fee + (sub ? sub.feeBonus : 0)) + '/月</small>' : yen(curFee) + '<small>/月（税込・自動更新）</small>') + '</div>';
+    }else if(d.selfCost){
+      priceLine = '<div class="detail-price" style="color:var(--red)">-' + yen(d.selfCost) + '<small>都度決済</small></div>';
+    }else{
+      priceLine = '<div class="detail-price" style="color:var(--green)">¥0<small>' + (d.exhaust ? '1回限りアクション' : '単発アクション') + '</small></div>';
+    }
+    var extraInfo = "";
+    if(sub){
+      extraInfo = '<div class="detail-note">請求回数：' + sub.paid + '回' + (sub.feeBonus ? '（値上げ +' + yen(sub.feeBonus) + '）' : '') + (sub.paid >= 1 ? '・解約可能' : '・最低利用期間中（あと1回請求後に解約可）') + '</div>';
+    }else if(d.type === "sub"){
+      extraInfo = '<div class="detail-note">※契約すると次ステージにも自動持ち越しされます（最低利用期間1回）。</div>';
+    }
+    var actionBtn = "";
+    if(m.ctx === "hand" && m.uid && G.screen === "battle"){
+      var playable = !G.animating && G.energy >= d.cost && !(d.selfCost && G.balance <= d.selfCost);
+      actionBtn = '<button type="button" class="primary-btn" data-action="detail-play" data-uid="' + m.uid + '"' + (playable ? "" : " disabled") + '>' + (d.type === "sub" ? "契約する" : "使う") + '</button>';
+    }else if(m.ctx === "reward" && G.screen === "reward"){
+      actionBtn = '<button type="button" class="primary-btn" data-action="detail-reward" data-def="' + m.defId + '">デッキに追加</button>';
+    }else if(sub && sub.paid >= 1 && !G.animating){
+      actionBtn = '<button type="button" class="ghost-btn" style="color:var(--red); border-color:var(--red)" data-action="cancel-sub" data-uid="' + sub.uid + '">解約手続きへ</button>';
+    }
+    return '<div class="modal-backdrop" data-action="detail-close"><div class="modal-card" role="dialog" aria-modal="true" aria-label="カード詳細">'
+      + '<div class="detail-head">'
+      +   '<span class="detail-ico" style="--c:' + cui.color + '">' + logoSVG(cui.ico) + '</span>'
+      +   '<div><span class="detail-brand">' + cui.brand + ' ・ コスト ' + d.cost + '</span><h3>' + d.name + '</h3></div>'
+      + '</div>'
+      + priceLine
+      + '<div class="detail-desc">' + d.desc + '</div>'
+      + '<p class="detail-note">' + cui.note + '</p>'
+      + extraInfo
+      + '<div class="detail-actions">'
+      +   '<button type="button" class="ghost-btn" data-action="detail-close-btn">閉じる</button>'
+      +   actionBtn
+      + '</div></div></div>';
+  }
+  return "";
+}
+
+function cancelModalHTML(){
+  if(!G.cancelModal || (G.screen !== "battle" && G.screen !== "reward")) return "";
+  var sub = G.active.find(function(s){ return s.uid === G.cancelModal.uid; });
+  if(!sub) return "";
+  var d = DEFS[sub.defId], fee = subFee(sub);
+  if(G.cancelModal.step === 1){
+    return '<div class="modal-backdrop" data-action="cancel-keep-bg"><div class="cancel-modal" role="dialog" aria-modal="true" aria-label="解約の確認">'
+      + '<span class="cancel-step">解約手続き STEP 1 / 2</span>'
+      + '<h3>本当に「' + d.name + '」を解約しますか？</h3>'
+      + '<p class="warn-copy">解約すると毎ターンの自動発動特典が即停止します。</p>'
+      + '<div class="cancel-loss-box"><b>失う特典：</b>' + recSummary(d.rec) + '<br><b>月額：</b>' + yen(fee) + '/月</div>'
+      + '<button type="button" class="cancel-keep-btn" data-action="cancel-keep">特典を維持して続ける（おすすめ）</button>'
+      + '<div class="cancel-tiny-wrap"><button type="button" class="cancel-tiny-link" data-action="cancel-next">特典を放棄して解約手続きへ進む</button></div>'
+      + '</div></div>';
+  }
+  var reasonsHTML = CANCEL_REASONS.map(function(txt, idx){
+    var ck = G.cancelModal.reason === idx;
+    return '<label class="' + (ck ? 'checked' : '') + '" data-action="cancel-reason" data-idx="' + idx + '">'
+      + '<input type="radio" name="cancel-reason"' + (ck ? ' checked' : '') + ' tabindex="-1">' + txt + '</label>';
+  }).join("");
+  return '<div class="modal-backdrop" data-action="cancel-keep-bg"><div class="cancel-modal" role="dialog" aria-modal="true" aria-label="最終確認">'
+    + '<span class="cancel-step">最終確認 STEP 2 / 2</span>'
+    + '<h3>解約理由を教えてください</h3>'
+    + '<div class="cancel-reasons">' + reasonsHTML + '</div>'
+    + '<button type="button" class="cancel-keep-btn" data-action="cancel-keep">いいえ、お得なまま続ける</button>'
+    + '<div class="cancel-tiny-wrap"><button type="button" class="cancel-tiny-link" data-action="cancel-confirm" data-uid="' + sub.uid + '">はい、後悔しません（解約を確定する）</button></div>'
     + '</div></div>';
 }
 
@@ -1192,11 +1823,13 @@ function render(){
   else if(G.screen === "victory") html = resultHTML(true);
   else if(G.screen === "gameover") html = resultHTML(false);
   FX.beforeRender();
-  document.getElementById("app").innerHTML = html + deckModalHTML();
+  document.getElementById("app").innerHTML = html + deckModalHTML() + detailModalHTML() + cancelModalHTML();
   FX.afterRender();
 }
 
 /* ================= 戦闘ロジック ================= */
+var battleEpoch = 0;
+
 function drawCards(n){
   for(var i=0;i<n;i++){
     if(G.hand.length >= 10) return;
@@ -1245,11 +1878,15 @@ function applyRecurring(rec, sourceName){
 function checkEnemyDead(){
   if(G.enemyHp > 0 || G.screen !== "battle") return false;
   G.animating = true;
+  G.detailModal = null;
+  G.cancelModal = null;
   sfx("win");
   fx("defeat", {boss:!!G.enemy.boss});
   addLog("<b>" + G.enemy.name + "</b>を倒した！", "good");
   render();
+  var ep = battleEpoch;
   setTimeout(function(){
+    if(ep !== battleEpoch) return;
     G.cleared = G.stage + 1;
     G.animating = false;
     if(G.enemy.boss){
@@ -1271,6 +1908,8 @@ function gameOver(cause){
   G.cause = cause;
   G.balance = Math.max(0, G.balance);
   G.animating = false;
+  G.detailModal = null;
+  G.cancelModal = null;
   G.screen = "gameover";
   sfx("lose");
   window.scrollTo(0,0);
@@ -1293,7 +1932,56 @@ function pickRewards(){
   return chosen;
 }
 
+/* 月額請求 → 契約自動発動 → ドロー（持ち越し1ターン目・次ターン開始の共通処理） */
+async function billAndTriggerTurn(ep, isCarryStart){
+  var feeTotal = activeFeeTotal();
+  var charged = feeTotal, billItems = G.active.map(function(sub){ return {uid:sub.uid, fee:subFee(sub)}; });
+  if(G.nextFeeHalf && feeTotal > 0){
+    charged = Math.round(feeTotal / 2 / 100) * 100;
+    addLog("請求半額クーポン適用：" + yen(feeTotal) + " → <b>" + yen(charged) + "</b>。", "good");
+  }
+  if(G.active.length) fx("bill", {charged:charged, half:charged < feeTotal, items:billItems});
+  G.nextFeeHalf = false;
+  G.active.forEach(function(sub){
+    var d = DEFS[sub.defId];
+    sub.paid++;
+    if(d.trial && sub.paid === d.trial){
+      addLog("<b>" + d.name + "</b>の無料期間が終了。次回から月額" + yen(subFee(sub)) + "が請求されます。", "bad");
+    }
+  });
+  if(charged > 0){
+    G.balance -= charged;
+    G.stats.totalFees += charged;
+    addLog((isCarryStart ? "持ち越し月額請求：" : "月額請求：") + "契約中" + G.active.length + "件で合計<b>" + yen(charged) + "</b>。", "bad");
+    sfx("coin");
+  }else if(G.active.length){
+    addLog("月額請求：無料期間中のため<b>0円</b>。", "good");
+  }
+  render();
+  await sleep(G.active.length ? 620 : 120);
+  if(ep !== battleEpoch) return;
+  if(G.balance <= 0){
+    gameOver(isCarryStart ? "持ち越し契約の月額請求で残高が尽き、破産してしまった。" : "月額請求で残高が尽き、破産してしまった。");
+    return;
+  }
+
+  var extraDraw = 0;
+  G.active.slice().forEach(function(sub){
+    fx("recur", {uid:sub.uid});
+    extraDraw += applyRecurring(DEFS[sub.defId].rec, DEFS[sub.defId].name);
+  });
+  if(G.active.length) sfx("play");
+  var drawCount = Math.max(3, 5 - G.drawPenalty) + extraDraw;
+  G.drawPenalty = 0;
+  drawCards(drawCount);
+  G.animating = false;
+  render();
+  checkEnemyDead();
+}
+
 function startBattle(){
+  battleEpoch++;
+  var ep = battleEpoch;
   G.enemy = ENEMIES[G.stage];
   G.enemyHp = G.enemy.hp;
   G.enemyBlock = 0;
@@ -1301,22 +1989,38 @@ function startBattle(){
   G.turn = 1;
   G.block = 0;
   G.energy = G.maxEnergy;
-  G.active = [];
   G.hand = [];
   G.discard = [];
   G.nextFeeHalf = false;
   G.drawPenalty = 0;
-  G.drawPile = shuffle(G.deck.slice());
+  G.detailModal = null;
+  G.cancelModal = null;
+  /* 契約中サブスク（G.active）は持ち越し。山札からは重複しないよう除外する */
+  var activeUids = {};
+  G.active.forEach(function(s){ activeUids[s.uid] = true; });
+  G.drawPile = shuffle(G.deck.filter(function(c){ return !activeUids[c.uid]; }));
   G.fxQueue = [];
   G.screen = "battle";
-  drawCards(5);
-  addLog("<b>" + G.enemy.name + "</b>が現れた！" + G.enemy.line);
+  addLog("<b>" + G.enemy.name + "</b>が現れた！" + (G.active.length ? "（契約中 " + G.active.length + "件を持ち越し）" : ""));
   if(G.enemy.boss){ fx("boss", {name:G.enemy.name}); sfx("boss"); }
   window.scrollTo(0,0);
-  render();
+
+  if(G.active.length > 0){
+    G.animating = true;
+    render();
+    setTimeout(function(){
+      if(ep !== battleEpoch) return;
+      billAndTriggerTurn(ep, true);
+    }, G.enemy.boss ? 900 : 500);
+  }else{
+    drawCards(5);
+    G.animating = false;
+    render();
+  }
 }
 
 function startGame(){
+  battleEpoch++;
   var sound = G.sound;
   newGame();
   G.sound = sound;
@@ -1333,6 +2037,7 @@ function playCard(uid){
   var card = G.hand[idx], d = DEFS[card.defId];
   if(G.energy < d.cost) return;
   if(d.selfCost && G.balance <= d.selfCost) return;
+  G.detailModal = null;
   FX.throwCard(uid, d);
   G.energy -= d.cost;
   G.hand.splice(idx,1);
@@ -1359,8 +2064,9 @@ function playCard(uid){
       if(dmg > 0) damageEnemy(dmg, d.name);
       else{ fx("miss"); addLog("<b>" + d.name + "</b>：契約中サブスクがなく、効果なし…", "bad"); }
     }else if(d.special === "blockPerSub"){
-      gainBlock(400 + G.active.length * 500);
-      addLog("<b>" + d.name + "</b>：ポイント+" + (400 + G.active.length*500) + "。");
+      var pt = 350 + G.active.length * 350;
+      gainBlock(pt);
+      addLog("<b>" + d.name + "</b>：防御+" + pt + "。");
     }else if(d.special === "halfFee"){
       G.nextFeeHalf = true;
       fx("half");
@@ -1383,7 +2089,7 @@ function cancelSub(uid){
   var sub = G.active[idx];
   if(sub.paid < 1) return;
   G.active.splice(idx,1);
-  G.discard.push({uid:sub.uid, defId:sub.defId});
+  if(G.screen === "battle") G.discard.push({uid:sub.uid, defId:sub.defId});
   sfx("click");
   addLog("<b>" + DEFS[sub.defId].name + "</b>を解約した。月額" + yen(subFee(sub)) + "が浮く。");
   render();
@@ -1396,19 +2102,23 @@ function enemyAttack(amount){
   G.balance -= dealt;
   fx("attack", {dealt:dealt, absorbed:absorbed});
   sfx(dealt > 0 ? "hurt" : "guard");
-  addLog("<b>" + G.enemy.name + "</b>の攻撃！" + yen(amount) + "のダメージ"
-    + (absorbed ? "（ポイントが" + yen(absorbed) + "肩代わり）" : "") + "。", "bad");
+  addLog("<b>" + G.enemy.name + "</b>の請求！" + yen(amount) + "のダメージ"
+    + (absorbed ? "（防御が" + yen(absorbed) + "肩代わり）" : "") + "。", "bad");
   return dealt;
 }
 
 async function endTurn(){
   if(G.animating || G.screen !== "battle") return;
+  var ep = battleEpoch;
   G.animating = true;
+  G.detailModal = null;
+  G.cancelModal = null;
   G.stats.totalTurns++;
   G.discard = G.discard.concat(G.hand);
   G.hand = [];
   render();
   await sleep(420);
+  if(ep !== battleEpoch) return;
 
   /* 敵の行動 */
   var info = intentInfo(), it = info.it;
@@ -1431,7 +2141,7 @@ async function endTurn(){
   }else if(it.type === "debuff"){
     G.drawPenalty = 1;
     fx("sleepy");
-    addLog("<b>" + G.enemy.name + "</b>の眠気攻撃！次のターンの手札-1。", "bad");
+    addLog("<b>" + G.enemy.name + "</b>の通知疲れ！次のターンの手札-1。", "bad");
     sfx("hurt");
   }else if(it.type === "hike"){
     G.active.forEach(function(sub){ sub.feeBonus += 100; });
@@ -1442,51 +2152,14 @@ async function endTurn(){
   G.intentIdx++;
   render();
   await sleep(720);
-  if(G.balance <= 0){ gameOver("敵の攻撃で残高が尽き、破産してしまった。"); return; }
+  if(ep !== battleEpoch) return;
+  if(G.balance <= 0){ gameOver("敵の請求攻撃で残高が尽き、破産してしまった。"); return; }
 
   /* 新ターン：請求 → 契約効果 → ドロー */
   G.turn++;
   G.block = 0;
   G.energy = G.maxEnergy;
-  var feeTotal = activeFeeTotal();
-  var charged = feeTotal, billItems = G.active.map(function(sub){ return {uid:sub.uid, fee:subFee(sub)}; });
-  if(G.nextFeeHalf && feeTotal > 0){
-    charged = Math.round(feeTotal / 2 / 100) * 100;
-    addLog("請求半額クーポン適用：" + yen(feeTotal) + " → <b>" + yen(charged) + "</b>。", "good");
-  }
-  if(G.active.length) fx("bill", {charged:charged, half:charged < feeTotal, items:billItems});
-  G.nextFeeHalf = false;
-  G.active.forEach(function(sub){
-    var d = DEFS[sub.defId];
-    sub.paid++;
-    if(d.trial && sub.paid === d.trial){
-      addLog("<b>" + d.name + "</b>の無料期間が終了。次回から月額" + yen(subFee(sub)) + "が請求されます。", "bad");
-    }
-  });
-  if(charged > 0){
-    G.balance -= charged;
-    G.stats.totalFees += charged;
-    addLog("月額請求：契約中" + G.active.length + "件で合計<b>" + yen(charged) + "</b>。", "bad");
-    sfx("coin");
-  }else if(G.active.length){
-    addLog("月額請求：無料期間中のため<b>0円</b>。", "good");
-  }
-  render();
-  await sleep(650);
-  if(G.balance <= 0){ gameOver("月額請求で残高が尽き、破産してしまった。"); return; }
-
-  var extraDraw = 0;
-  G.active.slice().forEach(function(sub){
-    fx("recur", {uid:sub.uid});
-    extraDraw += applyRecurring(DEFS[sub.defId].rec, DEFS[sub.defId].name);
-  });
-  if(G.active.length) sfx("play");
-  var drawCount = Math.max(3, 5 - G.drawPenalty) + extraDraw;
-  G.drawPenalty = 0;
-  drawCards(drawCount);
-  G.animating = false;
-  render();
-  checkEnemyDead();
+  await billAndTriggerTurn(ep, false);
 }
 
 /* ================= イベント ================= */
@@ -1495,9 +2168,85 @@ document.addEventListener("click", function(ev){
   if(!el) return;
   var action = el.getAttribute("data-action");
   if(action === "start"){ startGame(); }
+  else if(action === "card-detail"){
+    ev.stopPropagation();
+    G.detailModal = {
+      kind:"card",
+      defId:el.getAttribute("data-def"),
+      uid:Number(el.getAttribute("data-uid")) || 0,
+      ctx:el.getAttribute("data-ctx") || ""
+    };
+    sfx("click");
+    render();
+  }
+  else if(action === "sub-detail"){
+    var sUid = Number(el.getAttribute("data-uid"));
+    var subObj = G.active.find(function(s){ return s.uid === sUid; });
+    if(!subObj) return;
+    G.detailModal = {kind:"card", defId:subObj.defId, subUid:subObj.uid, ctx:"active"};
+    sfx("click");
+    render();
+  }
+  else if(action === "enemy-detail"){
+    G.detailModal = {kind:"enemy"};
+    sfx("click");
+    render();
+  }
+  else if(action === "detail-close-btn"){ G.detailModal = null; render(); }
+  else if(action === "detail-close"){
+    if(ev.target.classList.contains("modal-backdrop")){ G.detailModal = null; render(); }
+  }
+  else if(action === "detail-play"){
+    var pUid = Number(el.getAttribute("data-uid"));
+    G.detailModal = null;
+    playCard(pUid);
+  }
+  else if(action === "detail-reward"){
+    var rDef = el.getAttribute("data-def");
+    G.detailModal = null;
+    G.tosWarn = false;
+    G.deck.push(makeCard(rDef));
+    G.stats.contracts++;
+    sfx("contract");
+    addLog("<b>" + DEFS[rDef].name + "</b>をデッキに追加した。", "good");
+    G.stage++;
+    startBattle();
+  }
   else if(action === "play-card"){ playCard(Number(el.getAttribute("data-uid"))); }
-  else if(action === "end-turn"){ endTurn(); }
-  else if(action === "cancel-sub"){ cancelSub(Number(el.getAttribute("data-uid"))); }
+  else if(action === "end-turn"){ G.cancelModal = null; G.detailModal = null; endTurn(); }
+  else if(action === "cancel-sub"){
+    ev.stopPropagation();
+    if(G.animating) return;
+    var uid = Number(el.getAttribute("data-uid"));
+    var sub = G.active.find(function(s){ return s.uid === uid; });
+    if(!sub || sub.paid < 1) return;
+    G.detailModal = null;
+    G.cancelModal = {uid:uid, step:1, reason:0};
+    sfx("click");
+    render();
+  }
+  else if(action === "cancel-keep"){ G.cancelModal = null; sfx("click"); render(); }
+  else if(action === "cancel-keep-bg"){
+    if(ev.target.classList.contains("modal-backdrop")){ G.cancelModal = null; render(); }
+  }
+  else if(action === "cancel-next"){
+    if(G.cancelModal){ G.cancelModal.step = 2; sfx("click"); render(); }
+  }
+  else if(action === "cancel-reason"){
+    ev.preventDefault();
+    if(G.cancelModal){ G.cancelModal.reason = Number(el.getAttribute("data-idx")); render(); }
+  }
+  else if(action === "cancel-confirm"){
+    var cUid = Number(el.getAttribute("data-uid"));
+    G.cancelModal = null;
+    cancelSub(cUid);
+  }
+  else if(action === "tos-toggle"){
+    ev.preventDefault();
+    G.tosWarn = true;
+    sfx("click");
+    render();
+  }
   else if(action === "deck-open"){ G.showDeck = true; render(); }
   else if(action === "deck-close-btn"){ G.showDeck = false; render(); }
   else if(action === "deck-close"){
@@ -1506,17 +2255,21 @@ document.addEventListener("click", function(ev){
   else if(action === "sound-toggle"){ G.sound = !G.sound; if(G.sound) sfx("click"); render(); }
   else if(action === "reward-pick"){
     var defId = el.getAttribute("data-def");
+    G.tosWarn = false;
+    G.detailModal = null;
     G.deck.push(makeCard(defId));
     G.stats.contracts++;
     sfx("contract");
-    addLog("<b>" + DEFS[defId].name + "</b>の契約カードをデッキに追加した。", "good");
+    addLog("<b>" + DEFS[defId].name + "</b>をデッキに追加した。", "good");
     G.stage++;
     startBattle();
   }
   else if(action === "reward-skip"){
+    G.tosWarn = false;
+    G.detailModal = null;
     G.balance = Math.min(MAX_BALANCE, G.balance + 800);
     sfx("coin");
-    addLog("契約を見送り、残高+800円。", "good");
+    addLog("追加を見送り、残高+800円。", "good");
     G.stage++;
     startBattle();
   }
